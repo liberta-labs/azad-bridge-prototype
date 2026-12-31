@@ -7,7 +7,7 @@ in the bridge is `contracts/src/AztecGate.sol`. The tests here run zBTC with a s
 
 | Path | What it is |
 |---|---|
-| `contracts/zbtc` | zBTC, with private balances only: a claim of a deposit by the secret behind its hash, a private transfer, a private burn of one unit that asks for a withdrawal, and a claim of a cancelled burn's refund |
+| `contracts/zbtc` | zBTC, with private balances only: a claim of a deposit by the secret behind its hash, a private transfer, a private burn of one unit that asks for a withdrawal, and a claim of a refund |
 | `contracts/fee_reserve` | The fee reserve, with no owner. Its Fee Juice, which anyone adds, pays for claims, refund claims and burns only, when the reserve is the transaction's first call and makes the claim or burn itself, within its caps on gas and fees |
 | `contracts/fee_credit` | The fee credit, with no owner and a Fee Juice balance apart from the reserve's. Each user's private credit, loaded from Fee Juice bridged under a secret's hash, pays for that user's own transactions, such as transfers |
 | `test-contracts/setup_then_revert` | TEST ONLY: makes a claim or burn during setup and then reverts in public, to show that a later revert keeps what the claim or burn used up and gave |

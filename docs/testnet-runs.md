@@ -4,18 +4,18 @@ How to make each run on public test networks. [README.md](../README.md) says wha
 
 **Testnets only.** Never use a key or a seed phrase that has held real funds.
 
-Every run needs three things no repository holds: a Sepolia RPC URL, a beacon node's URL, and test coins from each network's faucet. The steps below are for a checkout. [In the container](#in-the-container) says what differs in the Docker image.
+Every run needs three things no repository holds: a Sepolia RPC URL, a beacon node's URL, and test coins from each network's faucet. The short run's steps are for the Docker image, which you [pull or build](../README.md#run-it-in-docker) first. The others are for a checkout, [set up](../README.md#set-it-up-without-docker) first, and [the last section](#in-the-container) says what differs in the image.
 
 | Run | What it shows | Networks | GPU | Time |
 |---|---|---|---|---|
 | [The short run](#the-short-run) | One deposit, its withdrawal and the operator's payout | Sepolia, signet or testnet4, Mocha | No | 2 to 3 hours, an estimate |
 | [Stage 1's run](#stage-1s-run) | The committee and the deposit, with the stub withdrawal path | Sepolia, signet | No | 1 to 3 hours |
-| [Stage 2's run](#stage-2s-run) | Every case: claims paid, cancelled and timed out, and each operator fault | Sepolia, signet or testnet4, Mocha | Yes | A day or two |
+| [Stage 2's run](#stage-2s-run) | Claims timed out, a theft proven, and each operator fault | Sepolia, signet, Mocha | Yes | A day or two |
 | [The private round](#the-private-round-on-aztecs-public-testnet) | A private deposit and withdrawal through zBTC | The same, with Aztec's testnet | No | Hours |
 | [The proven round](#the-proven-round-on-testnet4) | A challenged honest claim paid on a real proof | Sepolia, testnet4, Mocha | Yes | Hours |
 | [The proof rounds](#the-proof-rounds-on-testnet4) | The same proof, with a cancelled claim and an alarm | Sepolia, testnet4, Mocha | Yes | Hours |
 
-Hoodi works in Sepolia's place: put a Hoodi URL in `AZAD_EVM_URL`, and give each deploy target `GAS_MULTIPLIER=130`.
+Hoodi works in Sepolia's place, except for the private round. Put Hoodi URLs in `AZAD_EVM_URL` and `AZAD_BEACON_URL`, give each deploy target `GAS_MULTIPLIER=130`, and expect to need about 20 times the ETH.
 
 Every party waits on a real clock, so keep the machine awake and on mains while a run goes.
 
@@ -98,7 +98,7 @@ npm run testnet:stage2 -- status
 npm run testnet:stage2 -- run
 ```
 
-**With zBTC on Aztec's testnet**, set `AZAD_ROUNDS=private` and follow [the private round](#the-private-round-on-aztecs-public-testnet) before step 6. Deploy zBTC with `--unit 200000`, the deposit size of the short settings files.
+**With zBTC on Aztec's testnet**, set `AZAD_ROUNDS=private` and `AZAD_ZBTC_CLIENT=env ZBTC_NETWORK=testnet bash /azad/aztec/scripts/client.sh` in step 2, and follow [the private round](#the-private-round-on-aztecs-public-testnet) before step 6. Deploy zBTC with `--unit 200000`, the deposit size of the short settings files.
 
 ## Stage 1's run
 
@@ -144,7 +144,7 @@ Build steps 4 and 5 of stage 1. Its withdrawal path is a stub.
 
 ## Stage 2's run
 
-Every dispute and withdrawal case, on Sepolia, signet or testnet4, and Celestia's Mocha (`SPEC.md` section 12, stage 2 build order step 7). Seven operators build real circuits, and three of them commit faults the run has to catch: a bad copy, seeds never posted and a false place on Celestia. The deposits are 0.05 BTC, in four rounds:
+The dispute and withdrawal cases, on Sepolia, signet and Celestia's Mocha (`SPEC.md` section 12, stage 2 build order step 7). Seven operators build real circuits, and three of them commit faults the run has to catch: a bad copy, seeds never posted and a false place on Celestia. The deposits are 0.05 BTC, in four rounds:
 
 | Round | Cases | Posts a proof transaction |
 |---|---|---|
@@ -153,12 +153,11 @@ Every dispute and withdrawal case, on Sepolia, signet or testnet4, and Celestia'
 | alarm-late | A circuit that fails to evaluate, and a challenger that is too late | Yes |
 | lost-seed | A lost seed, a reservation that runs out, and a payment moved to another deposit after a theft | No |
 
-- **On signet** the two rounds that post proof transactions are set aside, since signet's miner does not take them, and the late challenger runs on its own.
-- **On testnet4** all four run. Set `AZAD_BITCOIN_NETWORK=testnet4`, with the node's `AZAD_RPC_URL` and `AZAD_RPC_PASSWORD` as `.env.example` shows them.
+On signet the two rounds that post proof transactions are set aside, since signet's miner does not take them, and the late challenger runs on its own. [The proof rounds](#the-proof-rounds-on-testnet4) make those two on testnet4.
 
-The waits are the run's own, short enough to end in a day or two of signet blocks, and are not the spec's figures. The judge is SP1's, so an operator's answer to a challenge and the checker's proof of a bad copy are each made on a GPU. `AZAD_WITHOUT_CAUGHT=1` leaves out the bad copy, and with it the checker's proof.
+The waits are the run's own, short enough to end in a day or two of signet blocks, and are not the spec's figures. The judge is SP1's, so the checker's proof of a bad copy is made on a GPU. `AZAD_WITHOUT_CAUGHT=1` leaves out the bad copy, and with it the GPU.
 
-It uses the `.env` of [stage 1's run](#stage-1s-run), steps 1 to 4, and needs about 0.21 signet BTC, or 0.27 testnet4 BTC, and about 13 TIA.
+It uses the `.env` of [stage 1's run](#stage-1s-run), steps 1 to 4, and needs about 0.21 signet BTC and 13 TIA.
 
 1. Name the Celestia relayer in `.env`, and see the run's accounts:
 
@@ -204,7 +203,7 @@ The same rounds run on local chains, with short waits and the stand-in judge: `t
 
 ## The private round on Aztec's public testnet
 
-A private deposit is claimed on Aztec and burned, the burn is cancelled and refunded, and a second burn is paid out by an operator. `AZAD_ROUNDS=private` makes this round alone, with three operators and no fault. Each burn waits for its Aztec epoch to be proven on Ethereum, 35 to 60 minutes in an earlier run.
+A private deposit is claimed on Aztec and burned, the burn is cancelled and refunded, and a second burn is paid out by an operator. `AZAD_ROUNDS=private` makes this round alone, with three operators and no fault. Set `AZAD_ZBTC_CLIENT` (step 4) together with it, since every command of the run refuses the one without the other. Each burn waits for its Aztec epoch to be proven on Ethereum, 35 to 60 minutes in an earlier run.
 
 zBTC's client runs in WSL, or in the run image, with Aztec's own packages ([aztec/README.md](../aztec/README.md)). zBTC names the gate and the gate names zBTC, so zBTC is deployed first, with the address the gate will have. These steps come in place of the deploy in the run you are making:
 
@@ -235,7 +234,7 @@ On local chains, with Aztec mocked: `test/regtest/stage2-private-round.test.ts`,
 
 One deposit, an honest claim that is challenged, and the operator's answer with a real proof of its paid withdrawal (`SPEC.md` section 12, steps 7i, 7aa and 7ac). It runs on testnet4, whose miners take a proof transaction with the child that pays for it. The deposit is 0.002 BTC, and every window counted in Bitcoin blocks is eight times the signet run's, since most testnet4 blocks are mined at difficulty 1 and carry nothing.
 
-1. Copy `.env` to `.env.testnet4`, which takes its place for this run, and set:
+1. Make `.env` and load the Mocha key as in [stage 2's run](#stage-2s-run), steps 1 and 4. Then copy `.env` to `.env.testnet4`, which takes its place for this run, and set:
 
    | Setting | Value |
    |---|---|
@@ -252,16 +251,16 @@ One deposit, an honest claim that is challenged, and the operator's answer with 
    npm run mocha:up
    ```
 
-3. Deploy, once no other run uses this seed phrase's accounts:
-
-   ```bash
-   (cd contracts && make deploy-stage2-testnet4-run ENV_FILE=../.env.testnet4)
-   ```
-
-4. Hand out ETH, then run, with `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN` set:
+3. Hand out ETH, then deploy, once no other run uses this seed phrase's accounts:
 
    ```bash
    AZAD_ENV_FILE=.env.testnet4 npm run testnet:stage2 -- fund
+   (cd contracts && make deploy-stage2-testnet4-run ENV_FILE=../.env.testnet4)
+   ```
+
+4. Run, with `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN` set:
+
+   ```bash
    AZAD_ENV_FILE=.env.testnet4 npm run testnet:stage2 -- run
    ```
 
@@ -273,7 +272,7 @@ One deposit, an honest claim that is challenged, and the operator's answer with 
 
 STUB: the proof takes one key's word for Ethereum's state, in place of a proof that the state is final. The key's secret is public, so the run signs with it whatever its seed phrase, and so can anyone else.
 
-Where `WITHDRAWAL_PROGRAM` is set, the run also checks the proof's input in SP1's executor. It has to name the `testnet4-run` build, which holds this run's deposit size.
+Where `WITHDRAWAL_PROGRAM` is set, the run also checks the proof's input in SP1's executor. It has to name the `testnet4-run` build, which holds this run's deposit size ([rust/README.md](../rust/README.md#the-reduced-proof-program)).
 
 ## The proof rounds on testnet4
 
@@ -294,7 +293,8 @@ Each client is a command of its own. The first lines of its file in `src/bin/` l
 |---|---|
 | Both | `client:relay`, `client:signer`, `client:helper`, `client:headers`, `client:deposit`, `client:withdraw` |
 | Stage 1 | `client:operator`, `client:verifier` |
-| Stage 2 | `client:stage2-operator`, `client:challenger`, `client:checker`, `client:blobstream`, `client:celestia` |
+| Stage 2 | `client:stage2-operator`, `client:challenger`, `client:checker`, `client:blobstream` (STUB) |
+| Local chains | `client:celestia` (STUB: the stand-in for Celestia) |
 
 A client started this way does not read `.env`. Give it the file:
 

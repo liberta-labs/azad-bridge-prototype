@@ -57,7 +57,7 @@ Use a deployer key that has only ever held testnet funds.
 
 ### What the scripts check first
 
-Figures that break a rule stop the deployment before anything is sent, with an error that names the rule. No contract checks these:
+Figures that break a rule stop the deployment before anything is sent, with an error that names the rule. No contract checks these, which are stage 2's:
 
 - **Mints open early enough.** A challenger has to mint a deposit before it can show the portal a claim on it. So an epoch's check window ends within a quarter of a claim's first wait when the epoch is signed off-chain, and within half of it after an on-chain round.
 - **Mints close before the blob is gone.** A deposit mints with signatures from its epoch's blob, which nodes keep for a little over 18 days.
@@ -115,7 +115,7 @@ A local chain gets `StubMismatchJudge` instead.
 
 **The committee's word.** An epoch with deposits ends on one signature by the whole committee, over a root of what each request mints and over the blob with the batch's signatures. Where a committee gives no word, anyone can post every signature, and the contract checks each one. For `CHECK_WINDOW` after the epoch nothing mints, and anyone who finds a record wrong can have the portal work that deposit out in full.
 
-**Operators.** Anyone registers. An operator mines places on a list of its own, which earn it credit, and each request's operators are drawn from that credit among those with a cleared circuit and a free bond share. A circuit clears when nobody has proven a fault in it within the dispute window.
+**Operators.** Anyone registers. Operators mine places on a list apart from the signers', which earn them credit, and each request's operators are drawn from that credit among those with a cleared circuit and a free bond share. A circuit clears when nobody has proven a fault in it within the dispute window.
 
 **Withdrawals.** An operator reserves a request, pays it on Bitcoin, and claims the deposit it is matched to. A proven payout settles the deposit. A claim proven failed frees the deposit and pays the operator's bond share to the address the challenge named. An operator whose payment was proven before its claim was shown keeps its share.
 
@@ -186,7 +186,7 @@ A deployment's history can be rebuilt from its event logs:
 Some facts follow from the logs and have no event of their own:
 
 - **An epoch's final ranking:** replay its `SolutionRanked` events in order, and keep the first `RANKED_PLACES`. Each goes in at its rank, or in place of the entry there where that one holds the same solution.
-- **An epoch's committee:** the seed in `DrawSeeded` says which credit each pick lands on (`DrawLib.landing`). Of those, each at its first pick, the ones with a `CheckedIn` event and no earlier `CreditCancelled` hold the places, seats first.
+- **An epoch's seats and standbys:** the seed in `DrawSeeded` says which credit each pick lands on (`DrawLib.landing`). Of those, each at its first pick, the ones with a `CheckedIn` event and no earlier `CreditCancelled` hold the places, seats first. The committee that signed is in `CeremonyCompleted`.
 - **The requests an epoch signed:** the batch its `EpochOpened` names, when the epoch logged `CeremonyCompleted`. A failed epoch's batch goes to the next one.
 - **A batch's signatures:** in the blob `BatchSigned` names, in the order of the batch's messages, which nodes keep for about 18 days. A deposit's own are in `DepositSigned` for good once it has minted.
 - **A deadline** is logged by the next call that stores the state, so a `PhaseEntered` can come later than its deadline. Its `phaseEnd` says when it fell due.

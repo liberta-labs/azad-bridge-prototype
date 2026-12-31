@@ -61,7 +61,7 @@ It needs `cargo-prove` of SP1 v6.10.0 (`sp1up --version v6.10.0`), Docker and th
 
 ### Making a proof
 
-A proof takes an NVIDIA GPU with 24 GB of memory. The jobs are `withdrawal` for an operator's answer to a challenge, `rebuild` for a checker's proof of a bad copy, and `claim` and `wrap` for tests. `npm run testnet:stage2 -- jobs` prints the ones a run waits for.
+A proof takes an NVIDIA GPU with 24 GB of memory. The jobs are `withdrawal` for an operator's answer to a challenge, `rebuild` for a checker's proof of a bad copy, and `claim` for tests. `npm run testnet:stage2 -- jobs` prints the ones a run waits for.
 
 - **On your own GPU,** with the prover image:
 
@@ -72,7 +72,7 @@ A proof takes an NVIDIA GPU with 24 GB of memory. The jobs are `withdrawal` for 
 
   Its `withdrawal` program is the build for 0.002 BTC. No GPU has made a proof with the image yet.
 
-- **On a rented one,** `npm run gpu:rent -- <job>` rents a pod on Runpod, makes the proof, brings it back and removes the pod. It has not made a real proof yet either.
+- **On a rented one,** `npm run gpu:rent -- --programs <folder> <job>` rents a pod on Runpod, makes the proof, brings it back and removes the pod. It takes your key in `RUNPOD_API_KEY`, and the folder of `build-programs.sh <folder> testnet4-run`. It has not made a real proof yet either.
 
 - **By hand,** as the proofs so far were made. The GPU machine builds `prove` alone and takes the programs from the folder above, since programs it built itself could have other keys:
 
@@ -115,3 +115,5 @@ cargo run --release --bin withdrawal -- <input.json>           # inside SP1's ex
 cargo run --release --bin withdrawal -- <input.json> --native  # the same checks, without SP1
 cargo run --release --bin withdrawal -- --settings             # the deposit size and key this build holds
 ```
+
+The binary, `release/withdrawal` in the target folder, is the program `WITHDRAWAL_PROGRAM` names. It is for deposits of 0.05 BTC. Add `-p circuit-check-script --features testnet4-run` for 0.002 BTC. Building it needs SP1's toolchain.

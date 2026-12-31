@@ -98,7 +98,7 @@ The rounds of [the testnet runs](testnet-runs.md) on local chains, with short wa
 
 ## Step 7a on a public testnet
 
-It deploys contracts of its own and sends from accounts of its own, so it can run beside the testnet runs, with the `.env` they use. The accounts take about 0.07 ETH, and the run about 15 minutes:
+It deploys contracts of its own and sends from accounts of its own, so it can run beside the testnet runs, with the `.env` they use. The accounts take about 0.004 ETH on Sepolia, or 0.07 on Hoodi, and the run about 15 minutes:
 
 ```bash
 npm run testnet:step7a -- fund
