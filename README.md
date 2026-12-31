@@ -82,7 +82,7 @@ Other commands go after the image's name:
 
 **Settings.** The committee's size, every wait and window, the confirmations and the deposit size are in one file you can edit ([docs/settings.md](docs/settings.md)). `settings/` has ready-made ones.
 
-**Public testnets.** `docker/run/compose.yaml` runs the same image beside nodes on signet, testnet4 and Mocha. Start with [the short run](docs/testnet-runs.md#the-short-run), which takes one deposit the whole way. You bring a Sepolia RPC URL, a beacon node's URL and test coins from each network's faucet. No run on public testnets has been made from the image yet.
+**Public testnets.** `docker/run/compose.yaml` runs the same image beside nodes on signet, testnet4 and Mocha. Start with [the short run](docs/running-on-testnets.md#the-short-run), which takes one deposit the whole way. You bring a Sepolia RPC URL, a beacon node's URL and test coins from each network's faucet. No run on public testnets has been made from the image yet.
 
 **Proofs.** Answering a challenge takes an SP1 proof, which needs an NVIDIA GPU with 24 GB of memory. The prover's image is at `ghcr.io/liberta-labs/azad-btc-prover`. Without a GPU, the run image's `rent-gpu <job>` command rents one on Runpod with your own key: it says the most it can cost and asks first. Neither has made a real proof yet. The proofs so far were made by hand on a rented GPU ([rust/README.md](rust/README.md#making-a-proof)).
 

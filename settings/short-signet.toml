@@ -53,7 +53,7 @@ finish_time = 120
 
 [bitcoin]
 # The size of every deposit, in satoshis: 0.002 BTC, so a run needs few coins from a faucet. The bonds
-# follow it. A deployment with zBTC on Aztec takes zBTC deployed with the same unit (docs/testnet-runs.md).
+# follow it. A deployment with zBTC on Aztec takes zBTC deployed with the same unit (docs/running-on-testnets.md).
 deposit_unit = 200_000
 # The confirmations a deposit, or a spend of one, needs before it counts. At least 1. With one, a
 # reorganization of a single block can undo what a run has counted.

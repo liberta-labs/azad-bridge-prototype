@@ -12,7 +12,7 @@
 # Name the profile of each node that runs when the workbench is restarted. Compose leaves a node
 # whose profile is not named as it is, cut off from the network it shared with the workbench.
 #
-# The workbench is the run image, idle. The steps of the testnet runs (docs/testnet-runs.md) are
+# The workbench is the run image, idle. The steps of the testnet runs (docs/running-on-testnets.md) are
 # made in its shell, since the nodes below share its network: each answers on 127.0.0.1 at the
 # port .env.example names. That file's last section lists the steps that differ in a container.
 #

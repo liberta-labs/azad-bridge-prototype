@@ -45,7 +45,7 @@ make deploy-stage2-testnet4-run ENV_FILE=../.env.testnet4    # the same for test
 make addresses                                      # the records of Sepolia's deployments; CHAIN=560048 for Hoodi's
 ```
 
-[../docs/testnet-runs.md](../docs/testnet-runs.md) has the steps of a whole run.
+[../docs/running-on-testnets.md](../docs/running-on-testnets.md) has the steps of a whole run.
 
 - **Settings from `.env`.** `AZAD_EVM_URL` names the chain. `HEADER_RELAYER` and, for stage 2, `CELESTIA_RELAYER` are the addresses the two stub relayers send from. `npm run testnet -- init` and `npm run testnet:stage2 -- init` write them.
 - **Your own figures.** `SETTINGS=settings/<file>.toml` changes the committee's size, the waits and the rest for one deployment ([../docs/settings.md](../docs/settings.md)).

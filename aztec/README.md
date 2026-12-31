@@ -11,7 +11,7 @@ in the bridge is `contracts/src/AztecGate.sol`. The tests here run zBTC with a s
 | `contracts/fee_reserve` | The fee reserve, with no owner. Its Fee Juice, which anyone adds, pays for claims, refund claims and burns only, when the reserve is the transaction's first call and makes the claim or burn itself, within its caps on gas and fees |
 | `contracts/fee_credit` | The fee credit, with no owner and a Fee Juice balance apart from the reserve's. Each user's private credit, loaded from Fee Juice bridged under a secret's hash, pays for that user's own transactions, such as transfers |
 | `test-contracts/setup_then_revert` | TEST ONLY: makes a claim or burn during setup and then reverts in public, to show that a later revert keeps what the claim or burn used up and gave |
-| `client/` | zBTC's client. It deploys zBTC and the fee reserve, claims, burns and claims refunds, lists the burns of zBTC's public logs (`burn-logs`), and gets the user's own burns back from the wallet (`burns`). `ZBTC_NETWORK=testnet` puts it on Aztec's public testnet ([docs/testnet-runs.md](../docs/testnet-runs.md#the-private-round-on-aztecs-public-testnet)) |
+| `client/` | zBTC's client. It deploys zBTC and the fee reserve, claims, burns and claims refunds, lists the burns of zBTC's public logs (`burn-logs`), and gets the user's own burns back from the wallet (`burns`). `ZBTC_NETWORK=testnet` puts it on Aztec's public testnet ([docs/running-on-testnets.md](../docs/running-on-testnets.md#the-private-round-on-aztecs-public-testnet)) |
 | `test/` | The tests, which run on Aztec's local network, the client's included |
 | `scripts/` | Build, run the Noir unit tests, start or stop the local network, run the tests on it (`test.sh`), and run the client (`client.sh`) |
 

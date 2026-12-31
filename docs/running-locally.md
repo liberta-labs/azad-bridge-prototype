@@ -77,7 +77,7 @@ Many run on a real clock, with phases of a few seconds. Keep the machine awake a
 
 ### The testnet runs, rehearsed
 
-The rounds of [the testnet runs](testnet-runs.md) on local chains, with short waits, the stand-in judge and Aztec mocked. They need `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN`.
+The rounds of [the testnet runs](running-on-testnets.md) on local chains, with short waits, the stand-in judge and Aztec mocked. They need `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN`.
 
 | Test | Rounds |
 |---|---|

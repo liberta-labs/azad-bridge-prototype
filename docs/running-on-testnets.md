@@ -1,4 +1,4 @@
-# Runs on public testnets
+# Running on testnets
 
 How to make each run on public test networks. [README.md](../README.md) says what the runs have shown.
 
