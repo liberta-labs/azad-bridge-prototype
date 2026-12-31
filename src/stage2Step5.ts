@@ -20,7 +20,7 @@ export type ClaimProofs = { claimKey: Uint8Array; posted: Map<string, Uint8Array
 const unprefixed = (hex: string): Uint8Array => hexToBytes(hex.replace(/^0x/, ''));
 
 /**
- * Reads the file the prover's `claim` job writes: a list of `{vkey, id, publicValues, proof}`,
+ * Reads the file the prover's `claim` or `withdrawal` job writes: a list of `{vkey, id, publicValues, proof}`,
  * each in hex after `0x`. Every proof has to be of the same program, and of a run that committed
  * the ID it is listed under.
  */
@@ -58,7 +58,7 @@ export function claimProofsFrom(proofs: ClaimProofs): ClaimProofSource {
   };
 }
 
-/** STUB: the statement that the stand-in claim program committed a circuit's ID, proven with SP1. */
+/** The statement that the program with the claim key committed a circuit's ID, proven with SP1. STUB where that is the stand-in claim program. */
 export function sp1Statement(proofs: ClaimProofSource): CircuitStatement {
   return {
     writeKey: writeSp1Key,

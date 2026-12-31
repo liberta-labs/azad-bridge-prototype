@@ -431,8 +431,7 @@ function init(): void {
   print();
   print('The run\'s accounts, the same on Hoodi and Sepolia. "fund" tops the others up from the funder:');
   print(`  ${'funder'.padEnd(ROLE_WIDTH)} ${at(ROLES.funder)}`);
-  // Which rounds take proof transactions does not change which accounts the run has, and neither does
-  // which program their proofs are of.
+  // Which rounds take proof transactions does not change which accounts the run has.
   const shape = shapeOf(true, process.env.AZAD_ZBTC_CLIENT !== undefined, privateOnly(), proofOnly(), provenOnly(), withoutCaught(), shortOnly());
   for (const a of runAccounts(at, shape)) print(`  ${a.role.padEnd(ROLE_WIDTH)} ${a.address}`);
   print();

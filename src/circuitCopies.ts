@@ -5,9 +5,9 @@
 // from the places its operator reported and checks it against its entry before it relies on it,
 // and finds any place a challenge can prove false.
 //
-// The copies are built for the statement the circuit check's judge names (src/judge.ts). STUB
-// either way, since what a circuit checks is stage 3's: with SP1's judge, an SP1 proof that the
-// stand-in claim program committed the copy's ID; with the stand-in judge, the stand-in statement
+// The copies are built for the statement the circuit check's judge names (src/judge.ts): with SP1's
+// judge, an SP1 proof that the program with the judge's claim key committed the copy's ID, which on a
+// public testnet is the reduced proof program. STUB: with the stand-in judge, the stand-in statement
 // under its test key (src/stage2Step3.ts).
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

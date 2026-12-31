@@ -6,7 +6,7 @@
 
 Every step from a deposit request to the operator being repaid for a withdrawal it paid, placed in the lane where it happens: off-chain, on Ethereum, on Bitcoin, or on Aztec. Each phase opens with a short account of what happens in it and why. Each step names the call or transaction, who sends it, and the data it carries. Tags inside a step say what a later stage replaces or adds, and what is still undecided.
 
-The charts show stage 2 as it is built. It runs whole on Bitcoin regtest with a local Ethereum chain, and it has run in rounds on public testnets: Sepolia, the default, or Hoodi for Ethereum; signet for Bitcoin, or testnet4 for the rounds that post a proof transaction, which signet's miner does not take; Celestia's Mocha; and Aztec's testnet. Its newest parts, the draws of signers and operators from credit and the committee's one signature for a batch (steps 7j to 7y), ran there in the rehearsal of 18 and 19 December 2026. With the changes of step 7aa they ran on Sepolia and testnet4 on 21 and 22 December, in one round: a deposit, and an honest claim that was challenged and paid on a real proof. The rule of step 7ab, one claim for each payment, has run on local chains only. Numbers are the deploy settings for the public testnets: 5 seats and 5 standbys with 2 of them in the ready pool, 8 ranked places an epoch whose credit counts in 8 draws, 10 picks a draw, an off-chain attempt, a nonce phase and a signature phase of 2 minutes each and a finish window of up to 10 minutes, operator lists of 5 places, 3 operators for each request, a deposit unit of 0.05 BTC (5,000,000 sats), and 9 signatures per request, three for each operator. The design's sizes stand beside them where they differ: 20 seats and 10 standbys with 3 in the pool, 10 ranked places and 5 operator places an epoch whose credit counts for a week, 40 picks a draw, and 5 operators and 15 signatures for each request. The testnet runs use shorter waits of their own, and the regtest runs waits of a few blocks. Stage 1 ran on signet and Hoodi with a unit of 0.01 BTC. Later-stage and open items follow `SPEC.md` as of 29 December 2026.
+The charts show stage 2 as it is built. It has run on regtest with a local Ethereum chain, and on public testnets: Sepolia or Hoodi, signet or testnet4, Celestia's Mocha and Aztec's testnet. The [README](../README.md) says what those runs showed. The numbers are the public testnets' settings, and [the last section](#settings) sets them beside the design's.
 
 ## How to read the charts
 
@@ -47,7 +47,7 @@ Before anything else, the bridge's contracts go on Ethereum in one deployment. E
 
 ![Phase 0 chart: Set up, once](azad-bridge-flow/phase-0.svg)
 
-The contracts are deployed on Ethereum in one script, and one call opens mining for epoch 1. Four of them are stand-ins, labeled as stubs: a header source where one trusted key vouches for Bitcoin's headers, a light client where another posts Celestia's data roots, an emitter that mints a test reward token, and a stand-in for aBTC's contract, which mints taBTC, aBTC's testnet name. On a local chain a fifth, a judge that trusts one key, stands in for the one that checks SP1 proofs. Where the bridge mints zBTC, zBTC and its fee reserve go on Aztec first.
+Four of the contracts are stand-ins: a header source where one trusted key vouches for Bitcoin's headers, a light client where another posts Celestia's data roots, an emitter that mints a test reward token, and a stand-in for aBTC's contract, which mints taBTC, aBTC's testnet name. On a local chain a fifth, a judge that trusts one key, stands in for the one that checks SP1 proofs. Where the bridge mints zBTC, zBTC and its fee reserve go on Aztec first.
 
 <a id="phase-1"></a>
 
@@ -57,7 +57,7 @@ Operators pay users out on Bitcoin and then claim the deposit back, and any clai
 
 ![Phase 1 chart: Stock the operators' circuits](azad-bridge-flow/phase-1.svg)
 
-Each operator builds more garbled circuits than it needs, all the time, beside mining. The contract draws most of them to be opened and checked, and the unopened ones, once published on Celestia and their places reported on Ethereum, become that operator's stock. A deposit uses one circuit from each of its operators, three here and five in the design. On regtest and a local chain, operators running clients of their own took real circuits through it from the commit to a claim, published on a stand-in that lays out blocks the way Celestia does. Step 7 took it to Hoodi and Mocha: a checker's SP1 proof against operator 2's bad copy forfeited its bond, operator 5's commit failed for its missing seeds, 20 kept copies were published, and a challenger proved operator 6's reported place false against Mocha's data roots.
+Operators do this all the time, beside mining. A deposit uses one circuit from each of its operators, three here and five in the design.
 
 <a id="phase-2"></a>
 
@@ -67,7 +67,7 @@ Each epoch's signing committee comes from mining work, not from stake or a fixed
 
 ![Phase 2 chart: Mine credit, then draw the committee](azad-bridge-flow/phase-2.svg)
 
-Mining never stops: while epoch X is signed, epoch X+1 is mined and drawn. Each epoch's ranking has 8 places and its credit counts in the next 8 draws; the design has 10 places, and a week of draws, 1,008. A draw makes 10 picks, two for each seat as the design's 40 are for its 20, and the first checked in for take the 5 seats and the 5 standby places, 20 and 10 in the design. The first window takes no deposits, so a run's first deposits come in its ninth epoch. It ran on a local chain with regtest, with each party as its own process, and on Sepolia in the public rehearsal of 18 and 19 December 2026 and, with the changes of step 7aa, on 21 and 22 December.
+Mining never stops: while epoch X is signed, epoch X+1 is mined and drawn. Each epoch's ranking has 8 places, whose credit counts in the next 8 draws. The design has 10 places, and a week of draws, 1,008. A draw makes 10 picks, two for each seat, as the design's 40 are for its 20. The first window takes no deposits, so a run's first deposits come in its ninth epoch.
 
 <a id="phase-3"></a>
 
@@ -137,7 +137,7 @@ Anyone who sees a claim with no paid withdrawal behind it can challenge it on Bi
 
 ![Phase 7b chart: A challenged claim: proof, then cancel or payout](azad-bridge-flow/phase-7b.svg)
 
-A challenge makes the operator post its proof on Bitcoin, and anyone holding its circuit can then cancel a false one. A challenged claim with no proof by the deadline is closed by a timeout that anyone can send, with no signature. After a cancel or a timeout the portal frees the deposit for another operator and pays the operator's share of the bond to the address the challenge named, or gives it back to an operator that had paid. Operators and a challenger, each a process of its own, have run every case on regtest with a local chain: a false claim cancelled, claims with no proof timed out, one of them from an operator that lost its circuit's seed, an honest claim paid by the slow payout, a circuit that fails to evaluate, and a challenger too late. On regtest a real SP1 proof of the reduced proof program, made on a GPU, answered a challenge and the honest claim was paid. On public signet the cases ran up to the proof transaction, which signet's miner does not take, and the rounds that post one ran on testnet4, where the honest claim was paid and the alarm and the late claim were proven thefts, as planned. A round of its own there answered a challenge with a real SP1 proof made on a rented GPU, and the slow payout repaid the operator. It was made twice, the second time on 21 and 22 December 2026 with the draws from credit and the changes of step 7aa. In the public rehearsal on Sepolia with signet, a false claim and an early claim were each challenged, timed out and their failures proven, and a false claim left unchallenged was proven a theft once its payout went out.
+A challenged claim with no proof by the deadline is closed by a timeout that anyone can send, with no signature. After a cancel or a timeout the portal frees the deposit for another operator, and pays the operator's share of the bond to the address the challenge named, or gives it back to an operator that had paid.
 
 <a id="roadmap"></a>
 
@@ -156,4 +156,18 @@ Prototype 1, the current target, cuts across the stages: every part that is new 
 
 ## Settings
 
-Settings, not code, and a file in `settings/` changes them for a deployment (`docs/settings.md`): the design moves from 5 seats and 5 standbys, 2 of them in the ready pool, to 20 and 10 with 3 in the pool; from 8 ranked places and a credit window of 8 epochs to 10 and 1,008; from 10 picks a draw to 40; and from 3 operators for each request to 5. The phases are the same in both: 2 minutes each for the off-chain attempt, a nonce phase and a signature phase, and a finish window of up to 10 minutes. The operators' list has the design's 5 places an epoch already. These are the public testnets' figures; a local run keeps a window of 2 epochs and a longer operators' list. The claim's waits, two days, a week and two weeks, are the starting figures; the regtest runs use a few blocks, the signet run an hour, an hour and two hours, and the testnet4 run eight times those.
+These are settings, not code, and a file in `settings/` changes them for a deployment ([settings.md](settings.md)).
+
+| | Public testnets | The design |
+|---|---|---|
+| Seats, standbys, ready pool | 5, 5, 2 | 20, 10, 3 |
+| Ranked places an epoch | 8 | 10 |
+| Draws a credit counts in | 8 | 1,008, a week |
+| Picks a draw | 10 | 40 |
+| Operator places an epoch | 5 | 5 |
+| Operators, and signatures, for each request | 3, 9 | 5, 15 |
+| Deposit | 0.05 BTC, or 0.002 on testnet4 | 0.05 BTC |
+| Off-chain attempt, nonce phase, signature phase | 2 minutes each | 2 minutes each |
+| Finish window | Up to 10 minutes | Up to 10 minutes |
+
+A claim's first wait is two days, its proof deadline two weeks after that, and the wait after a proof a week. The testnet runs use an hour, two hours and an hour, and the regtest runs a few blocks.

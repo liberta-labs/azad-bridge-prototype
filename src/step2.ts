@@ -10,8 +10,8 @@
 //   3. The depositor recomputes the seed and the ranking from the chain and the log of claims
 //      and reveals.
 //   4. The step 1 flow runs with the mined signers: nonces, signatures, deposit, payout.
-//   5. Meanwhile epoch 2 is mined. When the ceremony is declared finished, the miners claim the
-//      picks of epoch 2's draw, which land on epoch 1's credit, and epoch 2 opens with an adjusted
+//   5. Meanwhile epoch 2 is mined. When the ceremony is declared finished, the miners check
+//      in for the picks of epoch 2's draw, which land on epoch 1's credit, and epoch 2 opens with an adjusted
 //      difficulty.
 //
 // The controller that declares a ceremony finished is a STUB, and the step 1 flow signs with

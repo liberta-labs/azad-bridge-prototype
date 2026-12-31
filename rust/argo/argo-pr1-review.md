@@ -107,7 +107,7 @@ They are ranked most severe first. None of them is a soundness bug.
 - **Computed (T3):**
   - The offset point has a nonzero component of each of the four prime orders.
   - On every one of the four components, no value s(3^m·g) is equal for two different offsets m. So no case holds on all four at once, and the guarantee holds.
-  - `test_generator` asserts exactly this, component by component, so it would pass if it were run. An earlier draft of this review predicted it might fail on the 10,069 component; the computation shows it does not.
+  - `test_generator` asserts exactly this, component by component, so it would pass if it were run.
 - **Fix:** make the faster version of the computation a test (it finishes in seconds), or mark `test_generator` as an ignored test that CI runs.
 
 ### 4. Byte-for-byte determinism holds, but the repository does not pin or check it
@@ -126,7 +126,7 @@ They are ranked most severe first. None of them is a soundness bug.
 - **Fix:**
   - Pin the Argo commit, its `Cargo.lock` and a toolchain, and build with `--locked`.
   - Run T2's program in CI on more than one architecture.
-  - Run it inside the chosen zkVM once a prover is chosen. T2 did not cover that.
+  - Compare a build inside the prover's virtual machine with an ordinary one. T2 did not cover that. `rust/scripts/check-rebuild.sh` does.
 
 ### 5. Smaller issues
 
@@ -314,9 +314,8 @@ The test files and T2's reference output are saved in [`rust/argo/review/`](revi
   - Every invalid proof returns exactly the committed secret, and every valid proof returns `None`.
   - Nothing returns `Err` or panics.
   - Run it in a release build, since that is the build that aborts on a panic.
-- **Library.** A property-test library such as proptest fits this test. Whether to add one is not decided, and a seeded loop does the same job.
 - **Run** on 2026-11-28, in the same WSL setup as T4, on the reviewed commit and on the copy with the decoder fix.
-  - **Code.** One test module, `src/garble/groth16_verifier/e2e_tests/edge_cases.rs`, added locally in both WSL clones. It is a seeded loop, uses no new library, and spreads the cases over 16 threads with rayon, which the pull request already has as a test dependency.
+  - **Code.** One test module, [`edge_cases.rs`](review/edge_cases.rs). It is a seeded loop, uses no new library, and spreads the cases over 16 threads with rayon, which the pull request already has as a test dependency.
   - **Circuits.** Five honestly built circuits from seeded 32-byte seeds, each evaluated after a round trip through serialization:
     - two with N = 0, from a * b = x1 and a + b = x2, with both inputs folded into the key;
     - two with N = 1, from a * b = x;
@@ -349,14 +348,14 @@ The test files and T2's reference output are saved in [`rust/argo/review/`](revi
   - Inside the chosen zkVM guest.
   - A big-endian target too, if one is available. Only the core crate builds there; the `groth16` feature does not.
 - **Pass:** the hashes are identical everywhere, and identical to the golden values.
-- **Written** on 2026-11-28, as a small program added locally to the WSL clone at `src/bin/golden.rs`. It is a program rather than a test so that it builds without the test dependencies, which fail on big-endian targets.
+- **Written** as a small program, [`golden.rs`](review/golden.rs). It is a program rather than a test so that it builds without the test dependencies, which fail on big-endian targets.
   - It prints 12 hashes: seeds 0 to 3, each with N = 0, 1 and 2.
 - **Run** on 2026-11-28 from the reviewed commit, with Rust 1.100.1 and `--locked`. Every target was built from WSL with Ubuntu's cross compilers.
 
 | Target | Word size, byte order | How it ran | Time | Hashes |
 |---|---|---|---|---|
 | x86_64 Linux | 64-bit, little-endian | directly | 3 s | Reference. The 4 that Argo's golden-vector test pins match. |
-| x86_64 Windows (MinGW build) | 64-bit, little-endian | directly on this Windows machine | 4 s | Same 12 |
+| x86_64 Windows (MinGW build) | 64-bit, little-endian | directly on Windows | 4 s | Same 12 |
 | x86 Linux | 32-bit, little-endian | directly, statically linked | 9 s | Same 12 |
 | ARM64 Linux | 64-bit, little-endian | under QEMU user-mode emulation | 24 s | Same 12 |
 | RISC-V 64 Linux | 64-bit, little-endian | under QEMU | 45 s | Same 12 |
@@ -364,10 +363,10 @@ The test files and T2's reference output are saved in [`rust/argo/review/`](revi
 
 - **Result:** every target prints the same 12 hashes, so one seed gives the same table, secret, gid and labels on each.
 - **Not covered:**
-  - macOS on Apple silicon, since there is no Mac here.
+  - macOS on Apple silicon.
   - An MSVC build for Windows.
   - Any Rust version but 1.100.1.
-  - The zkVM guest. It runs on 32-bit RISC-V with no operating system, needs the chosen prover's toolchain, and the prover is not chosen yet. The RISC-V 64 run does not stand in for it.
+  - The prover's virtual machine, which runs RISC-V with no operating system. The RISC-V 64 run does not stand in for it.
 
 ### T3. The subgroup check's one-loss property
 
@@ -397,9 +396,7 @@ Run on 2026-11-28, after the review, as the README says (`cargo test --release`)
 Run on 2026-11-28 in the same WSL setup as T4. They ran on the reviewed commit, and on a copy of it with the decoder fix.
 
 - **Code.**
-  - The checks are one test module, added locally as `src/garble/groth16_verifier/e2e_tests/review_checks.rs`. It reuses the pull request's end-to-end fixture.
-  - It is in the WSL clones `~/argo-pr1-review` (the reviewed commit) and `~/argo-pr1-fix` (the same commit, plus the fix).
-  - Nothing was pushed or posted.
+  - The checks are one test module, [`review_checks.rs`](review/review_checks.rs). It reuses the pull request's end-to-end fixture.
 - **Fix tried.** `try_unwrap_single` in `src/utils/mod.rs` returns the value when every match holds the same one, and nothing when two differ.
 - **Results.**
 
@@ -424,10 +421,9 @@ Run on 2026-11-28 in the same WSL setup as T4. They ran on the reviewed commit, 
   - Its interface covers what the bridge needs: one seed, both labels of every bit, the secret, the gid, fixed-size tables, `evaluate_bits` and key conversion.
 - **Before the testnet relies on a cancel.**
   1. Run the pull request's tests on a pinned toolchain (T4). Done: all 80 pass on x86_64 Linux. Pin the toolchain used, Rust 1.100.1, for the bridge build.
-  2. Carry the decoder fix for finding 1: count matches by value. It is saved as `rust/argo/decoder-fix.patch`. It is tested (T5), and it changes the evaluator only, leaving tables unchanged. The project would carry it as a patch on the pinned commit, or offer it upstream. Whether to post it upstream is not decided. The change for finding 2 is optional.
+  2. Carry the decoder fix for finding 1: count matches by value. It is saved as `rust/argo/decoder-fix.patch`. It is tested (T5), and it changes the evaluator only, leaving tables unchanged. The project carries it as a patch on the pinned commit, and has offered it to Argo's authors in [a comment on the pull request](https://github.com/idealgroup/argo/pull/1#issuecomment-8246386620). The change for finding 2 is optional.
   3. Pin the Argo commit, its `Cargo.lock` and Rust 1.100.1 for every build of it, and keep T2's program as a check that runs in CI.
   4. Make the challenger check table hashes before loading a table, use `evaluate_bits`, and evaluate in a separate process.
-  - Done since the first draft: T1 and T2, which pass; T3; and the checks for findings 2 and 3, settled in T5.
 - **Before real funds.**
   - The lockbox variant.
   - A review by a human cryptographer, covering this pull request and the departures listed above.

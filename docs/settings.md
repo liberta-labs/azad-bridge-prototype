@@ -121,7 +121,7 @@ Stage 1 uses `[committee]`, `[mining]`, `[ceremony]` and `[rewards]`, and of `[b
 
 ### The first wait's rules
 
-A claim's first wait has to leave time for the deposit to mint. The script takes a Bitcoin block for 600 seconds, and for 75 with the two testnet4 targets. The first wait is `first_wait_blocks` times that. In stage 2:
+A claim's first wait has to leave time for the deposit to mint. The script takes a Bitcoin block for 600 seconds, and for 75 with the testnet4 target. The first wait is `first_wait_blocks` times that. In stage 2:
 
 - `offchain_time` + `check_window` is at most a quarter of the first wait.
 - `offchain_time` + `nonce_time` + `signature_time` + `finish_time` + `check_window` is at most half of it.

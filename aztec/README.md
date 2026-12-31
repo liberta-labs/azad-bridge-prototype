@@ -2,19 +2,16 @@
 
 zBTC, the private wrapped bitcoin on Aztec, with the fee reserve and the fee credit that pay its users'
 fees (SPEC.md section 2.7, item 5; section 8, settled; stage 2 build order, steps 7c and 7e). Its L1 half
-in the bridge is `contracts/src/AztecGate.sol`, which the portal sends mint messages through and the
-withdrawal desk takes burns and sends refunds through. The tests here run zBTC with
-`contracts/src/StubAztecPortal.sol` in the gate's place, whose minter (STUB) stands in for a confirmed
-deposit and for a desk's refund, and whose record of a burn stands in for a withdrawal request. Both
-build the messages' contents with `contracts/src/libraries/ZbtcMessagesLib.sol`.
+in the bridge is `contracts/src/AztecGate.sol`. The tests here run zBTC with a stand-in for it,
+`contracts/src/StubAztecPortal.sol` (STUB).
 
 | Path | What it is |
 |---|---|
-| `contracts/zbtc` | zBTC: private balances only; a claim of the portal's mint message by the secret behind its claim hash, naming the recipient; a private transfer; a private burn of one unit that sends the portal a message naming a Bitcoin output script, the operator's fee, and two hashes of a secret the burner keeps, the refund hash a cancel shows the cancel key for and Aztec's hash of the secret, and that posts the same four values in a public log and sends the burner an encrypted record of the burn; and a claim of a refund message by that secret |
+| `contracts/zbtc` | zBTC, with private balances only: a claim of a deposit by the secret behind its hash, a private transfer, a private burn of one unit that asks for a withdrawal, and a claim of a cancelled burn's refund |
 | `contracts/fee_reserve` | The fee reserve, with no owner. Its Fee Juice, which anyone adds, pays for claims, refund claims and burns only, when the reserve is the transaction's first call and makes the claim or burn itself, within its caps on gas and fees |
 | `contracts/fee_credit` | The fee credit, with no owner and a Fee Juice balance apart from the reserve's. Each user's private credit, loaded from Fee Juice bridged under a secret's hash, pays for that user's own transactions, such as transfers |
 | `test-contracts/setup_then_revert` | TEST ONLY: makes a claim or burn during setup and then reverts in public, to show that a later revert keeps what the claim or burn used up and gave |
-| `client/` | zBTC's client, which stage 2's testnet runner calls for its private round: it deploys zBTC and the fee reserve for the gate's address, and makes the run's claims, burns, outbox proofs and refund claims. It also lists the burns zBTC's public logs show (`burn-logs`), for anyone who brings burns to the gate, and gets the user's own burns back from their records in its wallet (`burns`). `ZBTC_NETWORK=testnet` puts it on Aztec's public testnet (`docs/testnet-runs.md`, "The private round on Aztec's public testnet"). `burns.ts` holds what the client and the tests share about a burn's secret, message, log and record |
+| `client/` | zBTC's client. It deploys zBTC and the fee reserve, claims, burns and claims refunds, lists the burns of zBTC's public logs (`burn-logs`), and gets the user's own burns back from the wallet (`burns`). `ZBTC_NETWORK=testnet` puts it on Aztec's public testnet ([docs/testnet-runs.md](../docs/testnet-runs.md#the-private-round-on-aztecs-public-testnet)) |
 | `test/` | The tests, which run on Aztec's local network, the client's included |
 | `scripts/` | Build, run the Noir unit tests, start or stop the local network, run the tests on it (`test.sh`), and run the client (`client.sh`) |
 
@@ -37,9 +34,8 @@ it only if its transaction sent the message its values make. `burn-logs` prints 
 where each burn's message sits in Aztec's outbox once its epoch is proven. It reads only from the node
 and opens no wallet, so several callers can run it at once from one state. The bridge's operators
 bring burns this way, each reserved in the same call (`src/burnBringer.ts`), and the user's
-withdrawal client brings its own only when no operator has after a set wait. `outbox-proof` keeps what it finds with the user's burn: the
-outbox keeps each epoch's root for good, so the burn can be brought or cancelled from it later with no
-Aztec node.
+withdrawal client brings its own only when no operator has after a set wait. `outbox-proof` keeps what
+it finds with the user's burn, which can then be brought or cancelled later with no Aztec node.
 
 The log shows what the gate shows once the burn is brought, and nothing of the burner's account: the
 tests look for the burner's address, its keys and its Fee Juice balance's slot in everything a burn

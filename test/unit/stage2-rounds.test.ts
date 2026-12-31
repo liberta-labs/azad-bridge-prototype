@@ -79,7 +79,7 @@ describe('the rounds', () => {
     ]);
     // The honest claim, whose proof the others reveal, comes before every answer that reveals it.
     expect(ROUNDS[0]!.name).toBe('honest');
-    // The proven round is the honest claim alone: its one answer is operator 0's own, and it lists none to make ahead.
+    // The proven round is the honest claim alone: its one answer is operator 0's own, and its `proofs` lists none.
     expect(PROVEN_ROUND.cases).toEqual(['honest']);
     expect(PROVEN_ROUND.proofs).toEqual([]);
     expect(PROVEN_ROUND.coins.operators[0]).toEqual(ROUNDS[0]!.coins.operators[0]);

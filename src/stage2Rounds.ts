@@ -1,6 +1,6 @@
 // Stage 2's testnet run (SPEC.md section 12, "Stage 2 build order", step 7): the cases of build
-// order step 6, in rounds, with every party as a process of its own, on Hoodi, the public signet
-// and Celestia's Mocha. The same rounds run as a dry run on a local chain, regtest and the stand-in
+// order step 6, in rounds, with every party as a process of its own, on Sepolia or Hoodi, the public
+// signet or testnet4, and Celestia's Mocha. The same rounds run as a dry run on a local chain, regtest and the stand-in
 // for Celestia (src/stage2RoundsLocal.ts).
 //
 // Seven operators build their circuits and commit to them through the circuit check, with the
@@ -314,7 +314,7 @@ export const TOOL_WITHDRAWER = 'withdrawer-private';
 /** The name zBTC's client keeps the burn of W_E under, when the withdrawal command makes it. */
 const TOOL_BURN = 'private-pay';
 
-/** Whether a round's answers post proof transactions: an answer with a proof made ahead of a claim, or PROVEN_ROUND's. */
+/** Whether a round's answers post proof transactions: the round lists such answers, or it is PROVEN_ROUND, which lists none. */
 const postsProofs = (spec: RoundSpec): boolean => spec.proofs.length > 0 || spec.name === PROVEN_ROUND.name;
 
 /**

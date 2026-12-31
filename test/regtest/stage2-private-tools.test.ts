@@ -4,7 +4,7 @@
 // zBTC's client and claims its unit; the run makes and cancels a first burn itself; the withdrawal
 // command burns the unit again, brings the burn to the desk, waits for operator 0's payment and checks
 // it on its own Bitcoin node. Start the nodes first (npm run regtest:up), build the contracts, and set
-// CIRCUIT_PROGRAM and CELESTIA_STAND_IN as for the full dry run (test/regtest/stage2-rounds.test.ts).
+// CIRCUIT_PROGRAM and CELESTIA_STAND_IN as for the full dry run.
 // Without either program, the test is skipped.
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

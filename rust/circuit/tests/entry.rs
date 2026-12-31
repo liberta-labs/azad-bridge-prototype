@@ -97,8 +97,8 @@ fn vector_label_hashes(tag: &str) -> Vec<[[u8; 32]; 2]> {
         .collect()
 }
 
-/// The vectors `test/unit/challenge-set.test.ts` checks the TypeScript scripts against too, so the
-/// two builders of these scripts cannot drift apart.
+/// The vectors the TypeScript scripts are checked against too, so the two builders of these scripts
+/// cannot drift apart.
 #[test]
 fn the_reveal_scripts_are_the_ones_of_the_shared_vectors() {
     let vectors: serde_json::Value = serde_json::from_str(include_str!("../../../test/vectors/reveal-scripts.json")).unwrap();

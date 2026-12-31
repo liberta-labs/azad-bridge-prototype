@@ -94,7 +94,7 @@ RUN curl -fsSL https://sp1up.succinct.xyz | bash \
 RUN cd rust/circuit-check \
  && CARGO_TARGET_DIR=/build/check cargo build --release --locked -p circuit-check-script --bin withdrawal --bin circuit-check-script
 
-# ---- The three programs whose keys the deploy settings pin, as docker/prover/Dockerfile builds them ----
+# ---- The three pinned programs, as docker/prover/Dockerfile builds them ----
 # A tester who rents a GPU sends them to it (src/gpuRental.ts). The build fails unless every file
 # is the pinned one.
 FROM ghcr.io/succinctlabs/sp1:${SP1_IMAGE_VERSION} AS programs

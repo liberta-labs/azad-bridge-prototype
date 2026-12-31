@@ -534,8 +534,7 @@ function fixtureLocks(operator: number): CircuitLocks {
  * One request's stage 2 transactions as the builder makes them, and what a contract needs to work
  * them out: each operator's commit of three copies with its one kept copy's entry, and the products
  * of each output's tweak and the generator. `count` is how many operators the request has: three,
- * the deploy setting, or five, which the paper states (SPEC.md section 12, stage 2 build order
- * step 7l).
+ * the deploy setting, or five, the design's number (SPEC.md section 12, stage 2 build order step 7l).
  */
 export function challengeSetFixture(count = 3): Json {
   const { params, accounts } = challengeSetParams(count);

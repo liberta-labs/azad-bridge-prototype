@@ -6,16 +6,16 @@ import {ISelection} from "../src/interfaces/ISelection.sol";
 import {HelperConfig} from "./HelperConfig.s.sol";
 
 /// @title HelperConfigStage2
-/// @notice The settings of a stage 2 deployment, chosen by the chain the script runs on, and on
-///         Hoodi by whether the deployment is for stage 2's testnet run. Only test chains are
-///         listed, so the script cannot deploy anywhere else.
+/// @notice The settings of a stage 2 deployment, chosen by the chain the script runs on, and on a
+///         public testnet by whether the deployment is for stage 2's testnet run. Only test chains
+///         are listed, so the script cannot deploy anywhere else.
 /// @dev The committee, the selection settings, the ceremony's times, batch cap and rewards, the
 ///      dust limit and the relayer are stage 1's for the same chain (HelperConfig). On a local
-///      chain the light client of Celestia's data roots trusts that relayer too, and on Hoodi the
-///      address in CELESTIA_RELAYER. The rest are stage 2's: on Hoodi the starting figures of
-///      SPEC.md section 8, and on a local chain the figures of the regtest run. Stage 2's testnet
-///      run on Hoodi has waits and windows of its own, which are not the spec's
-///      (`hoodiTestnetRunConfig`).
+///      chain the light client of Celestia's data roots trusts that relayer too, and on a public
+///      testnet the address in CELESTIA_RELAYER. The rest are stage 2's: on a public testnet the
+///      starting figures of SPEC.md section 8, and on a local chain the figures of the regtest run.
+///      Stage 2's testnet run has waits and windows of its own, which are not the spec's
+///      (`_testnetRunFigures`).
 ///
 ///      Every chain's figures are checked once they are final (`_checkFigures`), and a public
 ///      testnet's against two rules more (`_checkPublicFigures`). Figures that fail revert here, so
@@ -25,7 +25,7 @@ import {HelperConfig} from "./HelperConfig.s.sol";
 ///      none of its addresses, its keys or its judge. The functions named `active...` take it, and the
 ///      others give the chain's own settings.
 ///
-///      On Hoodi the mismatch judge checks SP1's proofs, with a copy of SP1's verifier that the
+///      On a public testnet the mismatch judge checks SP1's proofs, with a copy of SP1's verifier that the
 ///      deploy script creates, and holds the keys of programs anyone can build again (SPEC.md
 ///      section 12, stage 2 build order step 7). On a local chain it is the STUB stand-in, since a
 ///      proof of a rebuild takes a rented GPU.

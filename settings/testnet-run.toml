@@ -60,7 +60,7 @@ ranked_places = 8
 # How long the committee has to sign off-chain, in seconds. At least 1.
 #
 # Two rules tie the phases to the claim's first wait, where a Bitcoin block counts for 600 seconds, and
-# for 75 with the testnet4 targets:
+# for 75 with the testnet4 target:
 #   offchain_time + portal.check_window                              <= a quarter of the first wait
 #   the same + nonce_time + signature_time + finish_time             <= half of the first wait
 offchain_time = 120

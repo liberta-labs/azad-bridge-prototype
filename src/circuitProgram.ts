@@ -65,9 +65,8 @@ export async function writeSp1Key(program: CircuitProgram, keyFile: string): Pro
 }
 
 /**
- * STUB: the five public inputs of a proof that the stand-in claim program, whose key is
- * `claimKey`, committed the circuit ID `id`. A circuit built for them takes that proof and no
- * other program's or ID's.
+ * The five public inputs of a proof that the program whose key is `claimKey` committed the circuit
+ * ID `id`. A circuit built for them takes that proof and no other program's or ID's.
  */
 export async function claimInputs(program: CircuitProgram, claimKey: Uint8Array, id: Uint8Array): Promise<string[]> {
   const out = JSON.parse(await run(program, ['claim-inputs', bytesToHex(claimKey), bytesToHex(id)]));

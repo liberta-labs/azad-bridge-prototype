@@ -125,8 +125,8 @@ contract DeployStage2 is Script {
         deployment = _deployAndRecord(new HelperConfigStage2().activeStage2Config(), "-stage2");
     }
 
-    /// @notice Deploys with the settings of stage 2's testnet run, which only Hoodi has, and
-    ///         records the addresses the way `run` does.
+    /// @notice Deploys with the settings of stage 2's testnet run, which Hoodi and Sepolia have,
+    ///         and records the addresses the way `run` does.
     /// @return deployment The deployed contracts
     function runForTestnetRun() external returns (Deployment memory deployment) {
         deployment = _deployAndRecord(new HelperConfigStage2().activeTestnetRunConfig(), "-stage2");

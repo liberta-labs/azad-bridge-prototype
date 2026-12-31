@@ -238,7 +238,7 @@ multiplier would give a wrong secret. That cannot happen for an honest table:
      generator from silently breaking them.
 2. **Keep the final check's margin tested (C8). Done.**
    - CI runs the review's T5 checks. They lose one replica and then a second, and show the
-     fixed decoder still gives the secret where the old one failed.
+     fixed decoder still gives the secret where the unpatched one fails.
 3. **Put the review's T1 edge-case suite into CI, and add a fuzz target. T1 is done, the fuzz
    target is not.**
    - T1 is 11,170 badly formed and builder-only proofs against honestly built circuits, with no
@@ -246,7 +246,7 @@ multiplier would give a wrong secret. That cannot happen for an honest table:
      processors, so CI shares the cases between four jobs to keep each one short.
    - A fuzz target over random 2,032-bit strings, with the builder's knowledge, would cover P4
      and guard every "closed by construction" line against a later change. It is not built, and
-     it would add a test library, which is not decided.
+     it would add a test library.
 
    The three run from `.github/workflows/argo-review.yml`, when the pinned source, the toolchain
    or a test file changes, and by hand. Argo's own tests and the tests of the crates under

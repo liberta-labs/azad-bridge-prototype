@@ -7,7 +7,7 @@
 # It runs what "cargo prove build --docker" runs inside this image for
 # rust/scripts/build-programs.sh: the same cargo command, in the same folders under /root/program,
 # with the same toolchain, target folders and compiler flags. Anything else gives other bytes and
-# so other program keys than the deploy settings pin. The image holds the sources under
+# so other program keys than the pinned ones. The image holds the sources under
 # /root/program, where that build mounts rust/.
 set -euo pipefail
 

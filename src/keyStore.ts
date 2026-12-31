@@ -5,8 +5,8 @@
 // one: once an epoch's ceremony is over, every list moves past its key for that epoch, and since a
 // list's secret keys only run forward, a passed key cannot be made again, not even from the file.
 //
-// PROPOSAL, since SPEC.md section 8 leaves open how the signer client keeps a window of keys. The
-// lists live in one file per miner and deployment, a JSON list of each one's epoch, root, public
+// SPEC.md section 8 leaves open how a key is deleted on time from every copy of the file. The lists
+// live in one file per miner and deployment, a JSON list of each one's epoch, root, public
 // halves, and the seed of its first key not yet passed, readable by its owner alone. The file is
 // written whole, beside the old one and flushed to the disk, which it then replaces, before the
 // reveal that registers a new list is sent, so a list whose root went on chain is never lost to a

@@ -11,7 +11,7 @@ import {CeremonyTest} from "./CeremonyTest.t.sol";
 string constant ONE_KEY_AT_TWO_PLACES = "test/fixtures/ceremony-repeated-key.json";
 
 /// @dev Every test of the ceremony again for a committee that holds one key at two places (SPEC.md rule 9),
-///      and the tests of those two places. In CeremonyTest's rounds seat 1 posts a bad partial signature
+///      and the tests of those two places. In the inherited rounds seat 1 posts a bad partial signature
 ///      while seat 3 signs on, and seat 3 stays away while seat 1 does.
 contract RepeatedKeyCeremonyTest is CeremonyTest {
     uint16 internal constant FIRST = 1;

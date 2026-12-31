@@ -15,7 +15,7 @@
 //
 // STUB: Ethereum's finality. One trusted key signs the state root the program reads, in the place
 // of a proof of Ethereum's consensus (SPEC.md section 8, open). Its secret comes from a public
-// label, so the program built with it is for local chains alone.
+// label, so anyone can sign for a state that never was.
 //
 // WITHDRAWAL_PROGRAM names the program built from rust/circuit-check's `withdrawal` binary, the
 // way CIRCUIT_PROGRAM names rust/circuit (src/circuitProgram.ts): `wsl -e <its path in WSL>` runs

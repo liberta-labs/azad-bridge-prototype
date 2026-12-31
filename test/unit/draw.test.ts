@@ -8,7 +8,7 @@ import { countedPicks, creditOf, creditParts, drawSeed, duePicks, lastEpochOf, p
 import { isKeyOf, keyDepth, keyLeaf, KeyList, keyProof, keyRoot } from '../../src/keyList.ts';
 import { KeyStore } from '../../src/keyStore.ts';
 
-// The same values DrawLibTest checks the contract's library against.
+// The same values the contract's library is checked against.
 const RANDOM = '0x5d7bedd5fd71025fa1a3fc143b7a7aa4c53b8be30a6aba0132dc78ef34e6173d';
 const SELECTION = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
 const SEED = '0x5ad85c3dddc18d8c205a8d144a03e2dfe3f713b261fcbab55494e2a64fa84b63';
@@ -243,8 +243,8 @@ function seedIn(file: string): string {
 
 describe('a list of signing keys', () => {
   // The public keys of the secret keys 1, 2 and 3, in a list of MINER's. Their leaves and root are
-  // those Foundry's cast makes, and KeyListLibTest checks the contract's library against the same
-  // root and paths.
+  // those Foundry's cast makes, and the contract's library is checked against the same root
+  // and paths.
   const MINER = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
   const keys = [1, 2, 3].map((n) => secp256k1.getPublicKey(hexToBytes(n.toString(16).padStart(64, '0')), true));
   const ROOT = '0xe8755253deb635ef8bacd1bb3ec85b6f1d4dd2a3c5384d34c2ee0b236a73c20a';

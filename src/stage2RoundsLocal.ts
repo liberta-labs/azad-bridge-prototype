@@ -1,7 +1,7 @@
 // Stage 2's testnet run (src/stage2Rounds.ts) as a dry run on a local chain: Anvil, regtest and the
 // stand-in for Celestia (STUB), with the short waits of build order step 6, so the rounds take
 // minutes, not hours. The judge is the stand-in mismatch judge (STUB), so the operators make their
-// proofs of the claim program themselves. The operators' list and the credit window are a public
+// proofs of the stand-in statement themselves. The operators' list and the credit window are a public
 // testnet's, so the run waits for its first deposits as a public run does, and its processes read the
 // chain's blobs from a beacon node's API, which a stand-in in front of the chain answers
 // (src/beaconStandIn.ts).
@@ -74,8 +74,8 @@ export type RoundsLocalOptions = {
   gatherInput?: { program?: CircuitProgram };
   /**
    * Runs PROVEN_ROUND alone (RoundsKit.provenOnly), as step 7i does, with the STUB finality key the
-   * reduced proof program names. The stand-in judge's operators answer with
-   * the stand-in claim program, so the run gathers the program's input, and checks it in SP1's
+   * reduced proof program names. The stand-in judge's operators answer with proofs of the stand-in
+   * statement, so the run gathers the program's input, and checks it in SP1's
    * executor when `program` is given, beside an answer that does not wait for its proof.
    */
   proven?: { program?: CircuitProgram };

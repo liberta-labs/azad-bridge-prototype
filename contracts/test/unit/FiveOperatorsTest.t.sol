@@ -6,7 +6,7 @@ import {ChallengePortal} from "../../src/ChallengePortal.sol";
 import {ChallengeSet} from "../../src/ChallengeSet.sol";
 import {ChallengeFixture} from "../utils/ChallengeFixture.sol";
 
-/// @dev Five operators for each request, the number the paper states (SPEC.md section 12, stage 2
+/// @dev Five operators for each request, the design's number (SPEC.md section 12, stage 2
 ///      build order step 7l), on the fixture `challengeset5.json`, which the transaction builder
 ///      made for five: a request's fifteen messages and transactions, the committee's signatures
 ///      over them, the check that takes them, the mint on the record, and a spend that frees the

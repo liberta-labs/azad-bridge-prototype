@@ -132,7 +132,7 @@ services:
   # "npm run testnet:stage2 -- jobs" lists in the workbench, and writes each where the run reads it,
   # since it shares the workbench's files. One job at a time:
   #
-  #   docker compose -f docker/run/compose.yaml --profile gpu run --rm prover claim <proofs file> <circuit ID>...
+  #   docker compose -f docker/run/compose.yaml --profile gpu run --rm prover withdrawal <proofs file> <input file>
   #
   # It needs the NVIDIA Container Toolkit, and a GPU with 24 GB of memory. SP1's files for the
   # Groth16 step, several gigabytes, are fetched before the first proof and kept in a volume.

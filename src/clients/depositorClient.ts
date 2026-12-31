@@ -36,8 +36,8 @@
 //
 // Where seats are drawn from credit, the committee the tool checks is the one the epoch's draw
 // gives, rebuilt from the chain (SPEC.md section 8, settled), and no epoch in the first window
-// of credit takes a request. What the tool checks in place of the jump in mining power is open
-// (SPEC.md section 8), so it checks nothing in its place.
+// of credit takes a request. What more the tool checks before it sends coins is open (SPEC.md
+// section 8), so it checks nothing more.
 //
 // The mint is a STUB in both stages: one trusted key vouches for the Bitcoin block, and the
 // public token is a test token in the place of the public twin, aBTC.
@@ -365,9 +365,8 @@ export class DepositorClient {
       }
     }
 
-    // 3b. OPEN (SPEC.md section 8, what is still open in drawing seats from credit): what the
-    //     tool checks before it sends coins in place of the jump in mining power. Nothing is
-    //     checked here until that is decided.
+    // 3b. OPEN (SPEC.md section 8, what is still open in drawing seats from credit): what more the
+    //     tool checks before it sends coins. Nothing is checked here until that is decided.
 
     // 4. The deposit, exactly as the request describes it, unless Bitcoin has it already. It is sent
     //    only while every coin it spends is unspent. Once one is not, the deposit is there, or it is

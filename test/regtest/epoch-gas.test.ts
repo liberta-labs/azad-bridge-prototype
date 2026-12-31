@@ -20,7 +20,7 @@
 //
 // The credit window is 20 epochs, and the design's is a week's. A longer one changes the length of a
 // key's path in a check-in, in the aggregation of a committee's key and in an accusation, which
-// contracts/test/unit/EpochGasTest.t.sol measures at both lengths. It also leaves nearly no pick on a
+// the contracts' gas tests measure at both lengths. It also leaves nearly no pick on a
 // credit picked before. Here a few of the first thirty are, so a few later ones are checked in for, and a
 // check-in looks at every pick before its own.
 //

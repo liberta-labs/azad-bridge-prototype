@@ -1,5 +1,5 @@
 // zBTC's client: the Aztec side of a bridge run, called by stage 2's testnet runner (src/stage2Rounds.ts)
-// and run in WSL with the Aztec release's own packages (aztec/scripts/client.sh).
+// and run in WSL or in the run image with the Aztec release's own packages (aztec/scripts/client.sh).
 //
 // Commands, each printing one result line that starts with RESULT_MARK and holds JSON:
 //   deploy --gate <address> [--unit <sats>]

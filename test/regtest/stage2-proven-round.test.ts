@@ -2,7 +2,7 @@
 // as step 7i runs it on testnet4, here as a dry run on a local chain (src/stage2RoundsLocal.ts): the
 // honest case, in which the run gathers the reduced proof program's input once operator 0's payment
 // is proven and deep enough. The local chain's judge is the stand-in, so operator 0 answers its
-// challenge with the stand-in claim program and does not wait for a proof of the reduced program; the
+// challenge with a proof of the stand-in statement and does not wait for a proof of the reduced program; the
 // testnet run's answer waits for that proof, from a GPU. Start the nodes first (npm run regtest:up),
 // build the contracts, and set CIRCUIT_PROGRAM and CELESTIA_STAND_IN as for the full dry run
 // (test/regtest/stage2-rounds.test.ts). With WITHDRAWAL_PROGRAM set to rust/circuit-check's

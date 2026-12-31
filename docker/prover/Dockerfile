@@ -1,6 +1,6 @@
 # The prover: makes the SP1 proofs a run on public test networks asks for, on an NVIDIA GPU, of
-# the three programs whose keys the deploy settings pin (contracts/script/config/program-pins.json).
-# It carries those programs, built here and checked against the SHA-256 of the files the pins were
+# the three programs it carries, pinned in contracts/script/config/program-pins.json. They are built
+# here and checked against the SHA-256 of the files the pins were
 # made from, and the `prove` program of rust/circuit-check/script. Test networks only.
 #
 # Build it with "docker/run/build.sh --image prover", which hands Docker the files as git holds

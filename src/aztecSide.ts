@@ -1,8 +1,8 @@
 // The Aztec side of stage 2's testnet run (SPEC.md section 12, stage 2 build order step 7e): what the
 // run's private round asks of zBTC, behind one interface with two makers.
 //
-// On a public testnet it is zBTC's client (aztec/client/zbtc-client.ts), which runs in WSL with the
-// Aztec release's own packages and keeps the run's claim and burn secrets in its own state. In the dry
+// On a public testnet it is zBTC's client (aztec/client/zbtc-client.ts), which runs in WSL or in the
+// run image with the Aztec release's own packages and keeps the run's claim and burn secrets in its own state. In the dry
 // run on a local chain, Aztec's inbox and outbox are TEST ONLY mocks beside the bridge: a claim needs
 // nothing, since the run sees the mint message at the gate, and a burn is a message the mock outbox is
 // told was proven, as Aztec's would be once zBTC burned.
