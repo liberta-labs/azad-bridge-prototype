@@ -43,11 +43,13 @@ Most of the bitcoin comes back to the run's own wallets. If Sepolia's fees rise,
 **1. Start the workbench and a Bitcoin node**, on the host, from a clone. For testnet4, write `testnet4` in place of `signet`:
 
 ```bash
+git clone https://github.com/liberta-labs/azad-bridge-prototype.git
+cd azad-bridge-prototype
 docker compose -f docker/run/compose.yaml --profile signet up -d
 docker compose -f docker/run/compose.yaml exec azad bash
 ```
 
-The second command opens the workbench's shell. The steps below are made there unless they say otherwise. The node syncs meanwhile.
+The last command opens the workbench's shell. The steps below are made there unless they say otherwise. The node syncs meanwhile.
 
 **2. Make the settings.** This writes `.env` with a new seed phrase and shows the addresses to fund:
 
@@ -56,6 +58,8 @@ npm run testnet -- init
 npm run testnet:stage2 -- init
 nano .env
 ```
+
+Each `init` ends with a list of next steps. Follow this page in its place: the first list and its amounts are for [stage 1's run](#stage-1s-run).
 
 In `.env`, set `AZAD_ROUNDS=short`, `AZAD_BEACON_URL`, and `AZAD_EVM_URL` if you have an endpoint of your own. For testnet4, also set `AZAD_BITCOIN_NETWORK=testnet4`, the node's `AZAD_RPC_URL` and `AZAD_RPC_PASSWORD` as `.env.example` shows them, and `AZAD_DEPLOYMENT=contracts/deployments/11155111-stage2-testnet4.json`. Then check the beacon node:
 

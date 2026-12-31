@@ -1,10 +1,20 @@
 # Running locally
 
-Every test and scripted run on local chains, and what each one shows. [README.md](../README.md) has the short version.
+Every test and scripted run on local chains, and what each one shows. There are two ways to run them:
 
-The Docker image needs none of the set-up below. `docker run --rm -it azad-btc/run:dev e2e <test file>` runs a test there, and `docker run --rm -it azad-btc/run:dev demo <name>` a run with a log.
+- **In Docker.** [Pull or build the image](../README.md#run-it-in-docker). It holds the nodes, the built contracts and the programs, so there is nothing to set up.
+- **From a clone,** for work on the code. It needs the [set-up below](#set-up-a-clone).
 
-## Set up
+| To run | In Docker | From a clone |
+|---|---|---|
+| The unit tests | `docker run --rm -it azad-btc/run:dev unit` | `npm test` |
+| One end-to-end test | `docker run --rm -it azad-btc/run:dev e2e test/regtest/step3.test.ts` | `npx vitest run test/regtest/step3.test.ts` |
+| A run with a log | `docker run --rm -it azad-btc/run:dev demo ceremony` | `npm run demo:ceremony` |
+| Stage 2 end to end | `docker run --rm -it azad-btc/run:dev rehearse` | `npm run rehearse` |
+
+## Set up a clone
+
+Skip this if you use Docker. After the README's [set-up without Docker](../README.md#set-it-up-without-docker):
 
 ```bash
 npm install
@@ -24,18 +34,11 @@ Some runs need programs built from `rust/`, and are skipped without them. [rust/
 
 ## Unit tests
 
-```bash
-npm test
-```
-
 They need no node, and include the official BIP-327 vectors for the MuSig2 library.
 
 ## End-to-end tests
 
-```bash
-npm run test:regtest                                 # all of them, one file at a time: hours
-npx vitest run test/regtest/step3.test.ts            # one of them
-```
+Each name below is a file in `test/regtest/`: `step3` is `test/regtest/step3.test.ts`. To run them all, which takes hours, use `e2e` with no file named in Docker, or `npm run test:regtest` from a clone.
 
 Many run on a real clock, with phases of a few seconds. Keep the machine awake and on mains, and run nothing heavy beside them. Run a file that failed beside other work again alone before you count it.
 
@@ -85,16 +88,18 @@ The rounds of [the testnet runs](testnet-runs.md) on local chains, with short wa
 
 ## Runs with a log
 
-| Command | What it runs |
-|---|---|
-| `npm run rehearse -- --settings settings/local.toml` | Stage 2 end to end on the figures of a [settings file](settings.md): one deposit, its withdrawal and the payout. `--rounds private`, `proof` or `all` makes other rounds |
-| `npm run demo -- --seats 20 --operators 3` | Stage 1, step 1 |
-| `npm run demo:mined` | Step 2: mining, the ranking check and the ceremony |
-| `npm run demo:ceremony` | Step 3: the twelve scripted epochs, with the gas of each kind of transaction |
-| `npm run demo:clients` | Step 4: three epochs, with what each process reports |
-| `npm run demo:withdrawals` | Step 5: an operator that goes silent, and one that claims without paying |
+The Docker commands go after `docker run --rm -it azad-btc/run:dev`.
 
-`rehearse` needs `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN`.
+| In Docker | From a clone | What it runs |
+|---|---|---|
+| `rehearse --settings settings/local.toml` | `npm run rehearse -- --settings settings/local.toml` | Stage 2 end to end on the figures of a [settings file](settings.md): one deposit, its withdrawal and the payout. `--rounds private`, `proof` or `all` makes other rounds |
+| `demo --seats 20 --operators 3` | `npm run demo -- --seats 20 --operators 3` | Stage 1, step 1 |
+| `demo mined` | `npm run demo:mined` | Step 2: mining, the ranking check and the ceremony |
+| `demo ceremony` | `npm run demo:ceremony` | Step 3: the twelve scripted epochs, with the gas of each kind of transaction |
+| `demo clients` | `npm run demo:clients` | Step 4: three epochs, with what each process reports |
+| `demo withdrawals` | `npm run demo:withdrawals` | Step 5: an operator that goes silent, and one that claims without paying |
+
+From a clone, `rehearse` needs `CIRCUIT_PROGRAM` and `CELESTIA_STAND_IN`.
 
 ## Step 7a on a public testnet
 
@@ -114,6 +119,8 @@ The first takes over an hour on a laptop, and the second several. Both move the 
 MEASURE_CEREMONY=1 npx vitest run test/regtest/stage2-ceremony-size.test.ts
 MEASURE_EPOCHS=1 npx vitest run test/regtest/epoch-gas.test.ts
 ```
+
+In Docker: `docker run --rm -it -e MEASURE_CEREMONY=1 azad-btc/run:dev e2e test/regtest/stage2-ceremony-size.test.ts`, or `-e MEASURE_EPOCHS=1` with the second file.
 
 - **The ceremony at full size:** 20 seats and 10 standbys sign 100 requests, 900 messages, off-chain and through the on-chain round. It prints the gas of each kind of transaction and the time the signers' work took.
 - **Whole epochs at the design's sizes:** the gas of every call, whoever pays it, with no deposits, one and a full batch, at today's prices and at those of Ethereum's Glamsterdam upgrade. `AZAD_EPOCH_FIRST_TURN=1` measures a chain's first epochs, when every storage word is new.
