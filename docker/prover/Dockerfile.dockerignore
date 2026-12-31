@@ -1,0 +1,32 @@
+# What never goes into the image when it is built from a folder and not through build.sh: settings
+# files with keys, a run's state, files that are not part of the repository, and build output, which
+# the image makes for itself.
+.git
+.env
+.env.*
+!.env.example
+.state
+.claude
+.agents
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+skills-lock.json
+.history
+.solidity-auditor
+.audit-*
+docs/whitepaper*
+plan.md
+private
+reports
+research_notes
+**/node_modules
+contracts/out
+contracts/cache
+contracts/broadcast
+rust/vendor
+rust/**/target
+aztec/target
+coverage
+dist
+*.log

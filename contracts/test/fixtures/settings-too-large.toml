@@ -1,0 +1,3 @@
+# A number that would be 5 if it were cut to the 16 bits the setting has.
+[committee]
+seats = 65_541

@@ -1,0 +1,164 @@
+# The prototype's containers for a run on public test networks: Sepolia, the public signet or
+# testnet4, and Celestia's Mocha. Test networks only: never a key, a seed phrase or an endpoint
+# that has to do with real funds.
+#
+# A run on local chains needs none of this: "docker run --rm -it azad-btc/run:dev" is enough.
+#
+#   docker compose -f docker/run/compose.yaml up -d                      the workbench
+#   docker compose -f docker/run/compose.yaml --profile signet up -d     and a signet node
+#   docker compose -f docker/run/compose.yaml exec azad bash             a shell in the workbench
+#   docker compose -f docker/run/compose.yaml --profile signet restart azad   the workbench again
+#
+# Name the profile of each node that runs when the workbench is restarted. Compose leaves a node
+# whose profile is not named as it is, cut off from the network it shared with the workbench.
+#
+# The workbench is the run image, idle. The steps of the testnet runs (docs/testnet-runs.md) are
+# made in its shell, since the nodes below share its network: each answers on 127.0.0.1 at the
+# port .env.example names. That file's last section lists the steps that differ in a container.
+#
+# What a run writes stays in volumes: the settings file with the run's seed phrase, the run's
+# state and the deployment records under /azad, and the deployer's encrypted key in Foundry's
+# keystore. "docker compose down" keeps the volumes, and "down -v" deletes them, keys and all.
+#
+# Each tester brings what no image can hold: test coins from each network's faucet, a Sepolia
+# RPC URL and a beacon node's, and the hours the networks take.
+#
+# The project has a name of its own. Under the name of the repository's compose.yaml, each file
+# would take the other's containers for leftovers of its own, and a cleanup of one would remove both.
+name: azad-bundle
+
+services:
+  azad:
+    image: ${AZAD_IMAGE:-azad-btc/run:dev}
+    command: ["idle"]
+    environment:
+      # The Mocha light node below, which is a container of its own.
+      AZAD_CELESTIA_RPC: http://celestia:26658
+      # Not set here, since a run makes the private round whenever it is set: for that round, on
+      # Aztec's public testnet, .env names zBTC's client as it is in this image,
+      #   AZAD_ZBTC_CLIENT=env ZBTC_NETWORK=testnet bash /azad/aztec/scripts/client.sh
+    volumes:
+      - work:/azad
+      - keys:/home/node/.foundry
+    stop_grace_period: 5s
+
+  # The run's own node on the public signet, pruned, as compose.yaml in the project's root runs it.
+  # It listens inside the workbench's network alone.
+  signet:
+    profiles: ["signet"]
+    image: ${AZAD_IMAGE:-azad-btc/run:dev}
+    network_mode: "service:azad"
+    # The node lives in the workbench's network and loses it when the workbench is made again, so it
+    # restarts with the workbench where the command names this profile.
+    depends_on:
+      azad:
+        condition: service_started
+        restart: true
+    entrypoint: ["bitcoind"]
+    command:
+      - -signet
+      - -server
+      - -printtoconsole
+      - -prune=2000
+      - -dbcache=150
+      - -rpcbind=127.0.0.1
+      - -rpcallowip=127.0.0.1
+      - -rpcuser=azad
+      - -rpcpassword=azad-signet-only
+    volumes:
+      - signet:/home/node/.bitcoin
+    # A node writes its chain state as it stops. One killed before that has lost every block since
+    # its last write, which in a first sync can be all of them, so it gets longer than Docker's
+    # default.
+    stop_grace_period: 2m
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-signet", "-rpcuser=azad", "-rpcpassword=azad-signet-only", "getblockchaininfo"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  # The run's own node on testnet4, whose miners take a proof transaction with the child that pays
+  # for it, which signet's miner does not.
+  testnet4:
+    profiles: ["testnet4"]
+    image: ${AZAD_IMAGE:-azad-btc/run:dev}
+    network_mode: "service:azad"
+    # As for signet: it restarts with the workbench, whose network it lives in.
+    depends_on:
+      azad:
+        condition: service_started
+        restart: true
+    entrypoint: ["bitcoind"]
+    command:
+      - -testnet4
+      - -server
+      - -printtoconsole
+      - -prune=2000
+      - -dbcache=150
+      - -rpcbind=127.0.0.1
+      - -rpcallowip=127.0.0.1
+      - -rpcuser=azad
+      - -rpcpassword=azad-testnet4-only
+    volumes:
+      - testnet4:/home/node/.bitcoin
+    # As for signet: a node killed as it stops loses the blocks since its last write.
+    stop_grace_period: 2m
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-testnet4", "-rpcuser=azad", "-rpcpassword=azad-testnet4-only", "getblockchaininfo"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  # The run's own light node on Mocha, started by the script the workbench's volume holds. Its RPC
+  # skips auth tokens, and only the containers here reach it. The one-second DNS timeout is for
+  # Docker Desktop, whose DNS never answers the SRV and TXT lookups the node makes before it
+  # connects to the consensus node.
+  celestia:
+    profiles: ["mocha"]
+    image: ghcr.io/celestiaorg/celestia-node:v0.36.1-mocha
+    depends_on: [azad]
+    entrypoint: ["/bin/sh", "/azad/docker/celestia/start.sh"]
+    environment:
+      MOCHA_CORE: ${AZAD_MOCHA_CORE:-rpc-mocha.pops.one}
+      MOCHA_RPC: ${AZAD_MOCHA_RPC:-https://rpc-mocha.pops.one}
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    volumes:
+      - celestia:/home/celestia
+      - work:/azad:ro
+
+  # The prover, on this machine's NVIDIA GPU: it makes the proofs a run waits for, which
+  # "npm run testnet:stage2 -- jobs" lists in the workbench, and writes each where the run reads it,
+  # since it shares the workbench's files. One job at a time:
+  #
+  #   docker compose -f docker/run/compose.yaml --profile gpu run --rm prover claim <proofs file> <circuit ID>...
+  #
+  # It needs the NVIDIA Container Toolkit, and a GPU with 24 GB of memory. SP1's files for the
+  # Groth16 step, several gigabytes, are fetched before the first proof and kept in a volume.
+  prover:
+    profiles: ["gpu"]
+    image: ${AZAD_PROVER_IMAGE:-azad-btc/prover:dev}
+    depends_on: [azad]
+    volumes:
+      - work:/azad
+      - sp1:/home/ubuntu/.sp1
+    working_dir: /azad
+    # SP1 runs a program through shared memory, and a circuit's rebuild needs far more of it than
+    # the 64 MB Docker gives a container. This is a ceiling, not memory set aside.
+    shm_size: "16gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  work:
+  keys:
+  signet:
+  testnet4:
+  celestia:
+  sp1:

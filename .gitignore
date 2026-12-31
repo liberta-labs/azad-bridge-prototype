@@ -1,0 +1,60 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Aztec contract build output, and the link to the packages its tests install in WSL
+aztec/target/
+aztec/node_modules
+
+# Foundry build output and local broadcast logs
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local tool settings and notes
+.agents/
+AGENTS.md
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+skills-lock.json
+
+# Working folders of the contract checks
+.solidity-auditor/
+.audit-*/
+
+# Editor and OS files
+.vscode/
+.idea/
+.history/
+.DS_Store
+Thumbs.db
+
+# The record of a local deployment is different on every machine
+contracts/deployments/31337.json
+contracts/deployments/31337-stage2.json
+contracts/deployments/31337-zbtc.json
+
+# A testnet run's own: the STUB operator list "npm run testnet -- init" makes from the seed
+# phrase, and the payments the STUB operators have sent
+contracts/script/config/testnet-operators.json
+.state/
+
+# The pinned Argo source, fetched by rust/scripts/fetch-argo.sh, and the build output of any
+# crate under rust/
+rust/vendor/
+rust/**/target/
+
+# Working files that are not part of the repository
+docs/whitepaper*
+plan.md
+private/
+reports/
+research_notes/

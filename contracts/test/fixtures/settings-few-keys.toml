@@ -1,0 +1,13 @@
+# A few keys, and none of the figures that follow from them.
+[mining]
+min_epoch_time = 300
+reveal_window = 60
+
+[ceremony]
+finish_time = 400
+
+[bitcoin]
+deposit_unit = 200_000
+
+[operators]
+operator_places = 20

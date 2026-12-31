@@ -1,0 +1,15 @@
+# Celestia's formats as far as the bridge relies on them: a blob's shares, the Merkle trees over a
+# block's shares, and the commitment that names a blob (SPEC.md section 8, settled). The operator's
+# build, the program that rebuilds a circuit inside the prover and the stand-in for Celestia all
+# work commitments out with this code.
+[package]
+name = "celestia"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sha2 = "0.10.9"
+
+[dev-dependencies]
+hex = "0.4.3"
+serde_json = "1.0.154"

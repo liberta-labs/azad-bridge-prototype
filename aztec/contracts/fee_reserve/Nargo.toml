@@ -1,0 +1,8 @@
+[package]
+name = "fee_reserve_contract"
+type = "contract"
+
+[dependencies]
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.1.0", directory = "aztec" }
+fee_juice_interface = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.1.0", directory = "fee-juice-interface" }
+zbtc_contract = { path = "../zbtc" }

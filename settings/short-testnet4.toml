@@ -1,0 +1,104 @@
+# The shortest run on Sepolia with testnet4, for the testnet4 run's target:
+#
+#   make deploy-stage2-testnet4-run ENV_FILE=../.env.testnet4 SETTINGS=settings/short-testnet4.toml
+#
+# from contracts/. These figures are estimates. They pass the deploy script's checks, and have not yet
+# been tried on public networks.
+#
+# The dispute window here is ten minutes, which leaves no time to make a mismatch proof on a GPU. That
+# fits the rounds this target is for (AZAD_ROUNDS as "short", "proven" or "proof"), where no commit is
+# meant to fail a check. Make a run of every round with AZAD_WITHOUT_CAUGHT=1.
+#
+# Most testnet4 blocks carry nothing, so the checks count a Bitcoin block for 75 seconds here, an eighth
+# of the usual 600, and the waits have more blocks than signet's.
+#
+# portal.mint_window is not in this file and stays at 7 days: the depositor's tool sends no deposit within
+# 3 days of the mint's deadline. The other keys left out keep the target's values too.
+# settings/testnet-run.toml explains every key.
+
+[mining]
+# The shortest time mining for one epoch stays open, in seconds. With the reveal window, an epoch takes at
+# least four minutes.
+min_epoch_time = 180
+# How long a ranking should take to fill, in seconds. Below min_epoch_time.
+fill_goal = 100
+# When a ranking fills late, mining closes at the next multiple of this many seconds. At least 1; this is
+# one Ethereum block.
+late_fill_tick = 12
+# How long solutions can still be revealed after mining closes, in seconds: five Ethereum blocks.
+reveal_window = 60
+# The difficulty of the first epoch: the hashes a solution takes on average. Low, so that a few clients
+# fill a ranking in time. At least 1.
+initial_difficulty = 12_000
+# In how many draws a ranking's places count as credit. At least 1. The first deposits come in the epoch
+# after this many: the third.
+credit_window = 2
+# How many epochs the selection contract keeps. At least credit_window + 3. Claim a committee's rewards
+# before the fifth epoch after its own opens.
+ring_epochs = 5
+# How many picks each draw makes. At least seats + standbys (10) and at most two for each seat (10).
+signer_picks = 10
+# How long picks can be checked in for once a draw's seed is stored, in seconds. The seed comes two
+# Ethereum blocks after an opening, and both have to fit inside an epoch.
+check_in_window = 90
+
+[ceremony]
+# How long the committee has to sign off-chain, in seconds.
+# offchain_time + portal.check_window = 180: at most 243, a quarter of the claim's first wait.
+offchain_time = 120
+# The length of a nonce phase, in seconds.
+# offchain_time + nonce_time + signature_time + finish_time + portal.check_window = 480: at most 487,
+# half of the claim's first wait.
+nonce_time = 60
+# The length of a signature phase, in seconds. At least 120 on a public testnet.
+signature_time = 120
+# The length of a finish window, in seconds. At most min_epoch_time + 2 x reveal_window, which is 300.
+finish_time = 120
+
+[bitcoin]
+# The confirmations a deposit, or a spend of one, needs before it counts. At least 1. With one, a
+# reorganization of a single block can undo what a run has counted.
+min_confirmations = 1
+# The confirmations a withdrawal's payment needs before it counts. At least 1.
+payment_confirmations = 1
+# The confirmations a challenge and a cancel or timeout need before a failed claim counts. At least 1.
+failure_confirmations = 2
+# The Bitcoin blocks a claim waits before the quick payout. At least 1. At 75 seconds a block it is
+# 975 seconds, whose quarter and half are the 243 and 487 of the two rules in [ceremony]. It is the
+# fewest blocks those rules allow with these phases.
+first_wait_blocks = 13
+# The Bitcoin blocks the proof connector waits before the slow payout. At least 1. No check needs
+# it this long. It is as long as the first wait, as on signet, because a proof transaction waits for a
+# block mined at full difficulty, and those come several blocks apart.
+second_wait_blocks = 13
+# The Bitcoin blocks an operator has for its proof once the first wait is over. At least 1. Twice the
+# first wait, as on signet.
+proof_deadline_blocks = 26
+# The Bitcoin blocks a reservation of a withdrawal runs. At least 1. It has to hold the payment's
+# confirmations and the time to get it mined. Three times the first wait, as on signet.
+reservation_blocks = 39
+# The Bitcoin blocks after a reservation's deadline in which its payment still counts. 0 is allowed.
+# Twice the first wait, as on signet.
+grace_blocks = 26
+
+[operators]
+# The places of each epoch's operator list, each of them an operator credit. From 1 to 512. Credit counts
+# in two draws here, so ten places keep twenty credits live. The target's five would keep ten, too few for
+# each request to find its different operators among them.
+operator_places = 10
+
+[circuit_check]
+# The Ethereum blocks from a commit to the block that draws it. At least 1. Under 64, an operator can know
+# who proposes that block when it commits: fine for a test, not for real deposits.
+draw_delay = 8
+# The Ethereum blocks from the draw to the deadline for the seeds and the report: half an hour. From 1 to
+# 8191. Every operator has to publish its kept copies on Celestia in this time.
+seed_window = 150
+# The Ethereum blocks after the last posting in which a fault can be proven: ten minutes. At least 1. Every
+# commit waits this long before its circuits can be used.
+dispute_window = 50
+
+[portal]
+# How long after an epoch's end its deposits start to mint, in seconds. At least 1, and see the two rules
+# in [ceremony].
+check_window = 60

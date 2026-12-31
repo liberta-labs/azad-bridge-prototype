@@ -1,0 +1,2 @@
+# The patch is applied with git apply from WSL, which needs LF line endings on every checkout.
+*.patch text eol=lf

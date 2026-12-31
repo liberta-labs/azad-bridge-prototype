@@ -1,0 +1,3 @@
+# More picks than a public testnet allows five seats.
+[mining]
+signer_picks = 40

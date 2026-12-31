@@ -1,0 +1,13 @@
+{
+  "operatorScripts": [
+    "0x5120e9b721cfc0b90b8db6f9ae5e53926f5645cebedcb8757510dd0b2b6941fe9863",
+    "0x5120bb9865aa1968d4286f516dce0acb88f61277a00e918438e1eb49416e5875e429",
+    "0x5120ab97a99cdeb0c9a46c2a6b130bdd63eaeba054efafbc942945f306580bff5104"
+  ],
+  "operatorAddresses": [
+    "0xBcd4042DE499D14e55001CcbB24a551F3b954096",
+    "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
+    "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a"
+  ],
+  "verifierKey": "0xfed4e8e98cbbceab273d20128cbbbdd4597f5a98eced65874d797df616abdbb9"
+}

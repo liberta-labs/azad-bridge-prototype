@@ -1,0 +1,79 @@
+# Every key a settings file can hold, each with a value that no chain's settings have.
+[committee]
+seats = 6
+standbys = 4
+ready_pool = 3
+
+[mining]
+min_epoch_time = 601
+fill_goal = 361
+late_fill_tick = 37
+reveal_window = 121
+power_window = 51
+max_step_bps = 1001
+initial_difficulty = 40_001
+credit_window = 9
+seed_distance = 3
+signer_picks = 12
+check_in_window = 122
+ring_epochs = 13
+ranked_places = 7
+
+[ceremony]
+offchain_time = 123
+nonce_time = 124
+signature_time = 125
+finish_time = 602
+batch_cap = 99
+open_gas = 9_999_999
+kept_share_bps = 4999
+record_epochs = 900
+
+[bitcoin]
+# The testnet4 run's unit: a public testnet takes a unit only where the reduced proof program has a
+# build for it.
+deposit_unit = 200_000
+coin_value = 331
+challenge_burn = 15_001
+dust_limit = 547
+min_confirmations = 3
+payment_confirmations = 4
+failure_confirmations = 7
+first_wait_blocks = 8
+second_wait_blocks = 9
+proof_deadline_blocks = 13
+reservation_blocks = 10
+grace_blocks = 5
+ticket = 332
+waiting_blocks = 14
+reservation_time = 3601
+
+[operators]
+operators_per_request = 4
+operator_places = 6
+operator_difficulty = 20_001
+circuit_lifetime = 35_999
+max_in_flight = 299
+copies_per_kept = 4
+circuit_bond = 14_999_999
+share = 25_001
+reservation_bond = 12_501
+first_bonds = 17_000_001
+
+[circuit_check]
+draw_delay = 63
+seed_window = 901
+dispute_window = 1801
+tables_bytes = 18_045_160
+
+[portal]
+mint_window = 604_801
+check_window = 601
+blob_kept_time = 1_572_865
+stale_tip_time = 3602
+min_reservation_time = 3603
+
+[rewards]
+seat_reward = "50000000000000000001"
+pool_reward = "11000000000000000001"
+standby_reward = "6000000000000000001"

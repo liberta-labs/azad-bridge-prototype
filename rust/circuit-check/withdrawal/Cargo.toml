@@ -1,0 +1,11 @@
+[package]
+name = "circuit-check-withdrawal"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+testnet4-run = ["withdrawal-check/testnet4-run"]
+
+[dependencies]
+sp1-zkvm = "6.10.0"
+withdrawal-check = { path = "../withdrawal-check" }

@@ -1,0 +1,72 @@
+# The figures for a run on local chains, for the rehearsal (docs/settings.md):
+#
+#   docker run --rm -it azad-btc/run:dev rehearse
+#   npm run rehearse                                                     (from a checkout)
+#
+# The rehearsal makes an Ethereum block every 2 seconds and a Bitcoin block every 10, unless told
+# otherwise, and the waits here are sized for that. "make deploy-stage2-anvil SETTINGS=settings/local.toml"
+# takes the same file. settings/testnet-run.toml explains every key.
+
+[mining]
+# The shortest time mining for one epoch stays open, in seconds. With the reveal window, an epoch takes at
+# least 84 seconds.
+min_epoch_time = 60
+# How long a ranking should take to fill, in seconds. Below min_epoch_time.
+fill_goal = 36
+# When a ranking fills late, mining closes at the next multiple of this many seconds.
+late_fill_tick = 6
+# How long solutions can still be revealed after mining closes, in seconds: twelve Ethereum blocks.
+reveal_window = 24
+# The hashes a solution takes on average in the first epoch.
+initial_difficulty = 20_000
+# In how many draws a ranking's places count as credit. The first deposits come in the third epoch.
+credit_window = 2
+# How many epochs the selection contract keeps. At least credit_window + 3.
+ring_epochs = 5
+# How many picks each draw makes. At least seats + standbys, which is 10.
+signer_picks = 40
+# How long picks can be checked in for once a draw's seed is stored, in seconds.
+check_in_window = 24
+
+[ceremony]
+# How long the committee has to sign off-chain, in seconds.
+offchain_time = 30
+# The length of a nonce phase, of a signature phase and of a finish window, in seconds.
+nonce_time = 24
+signature_time = 24
+# At most min_epoch_time + 2 x reveal_window, which is 108.
+finish_time = 60
+
+[bitcoin]
+# The confirmations a deposit, a withdrawal's payment and a failed claim need before they count.
+min_confirmations = 2
+payment_confirmations = 2
+failure_confirmations = 3
+# The Bitcoin blocks a claim waits before the quick payout, the proof connector waits before the slow
+# payout, and an operator has for its proof once the first wait is over.
+first_wait_blocks = 6
+second_wait_blocks = 4
+proof_deadline_blocks = 8
+# The Bitcoin blocks a reservation of a withdrawal runs, and those after it in which its payment still counts.
+reservation_blocks = 12
+grace_blocks = 6
+
+[operators]
+# The places of each epoch's operator list, each of them an operator credit.
+operator_places = 20
+
+[circuit_check]
+# The Ethereum blocks from a commit to the block that draws it.
+draw_delay = 2
+# The Ethereum blocks from the draw to the deadline for the seeds and the report: fifteen minutes. Every
+# operator has to build its circuits and publish its kept copies in this time.
+seed_window = 450
+# The Ethereum blocks after the last posting in which a fault can be proven: four minutes. The checker
+# rebuilds every opened copy in this time, and every commit waits it out before its circuits can be used.
+dispute_window = 120
+
+[portal]
+# How long after an epoch's end its deposits start to mint, in seconds.
+check_window = 30
+# The least time a reservation runs whatever the blocks, in seconds.
+min_reservation_time = 30

@@ -1,0 +1,36 @@
+# The program the TypeScript clients call to build a garbled circuit from a seed and to evaluate
+# one (SPEC.md section 12, "Stage 2 build order", step 2).
+#
+# Cargo.lock keeps every package Argo builds with at a version Argo's own lock file names, and
+# tests/lock.rs checks that it does. A lock made afresh would not, so a new one starts as a copy
+# of Argo's.
+[package]
+name = "circuit"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+argo = { path = "../vendor/argo", features = ["groth16"] }
+ark-bn254 = "0.6.0"
+ark-ec = "0.6.0"
+ark-ff = "0.6.0"
+ark-groth16 = { version = "0.6.0", default-features = false }
+ark-relations = "0.6.0"
+ark-serialize = "0.6.0"
+ark-snark = "0.6.0"
+celestia = { path = "../celestia" }
+hex = "0.4.3"
+rand_chacha = "0.3.1"
+rand_core = "0.6.4"
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+sp1-proof-check = { path = "../sp1-proof-check" }
+
+[dev-dependencies]
+ark-std = "0.6.0"
+blake3 = "1.8.7"
+
+# Garbling is slow unoptimised, so a debug build still optimises the dependencies. It changes no
+# byte of a circuit.
+[profile.dev.package."*"]
+opt-level = 3

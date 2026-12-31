@@ -1,0 +1,4 @@
+# One Rust toolchain for every build of the circuit code. An operator and a checker that build
+# with different compilers could garble different bytes from one seed (SPEC.md section 12).
+[toolchain]
+channel = "1.100.1"

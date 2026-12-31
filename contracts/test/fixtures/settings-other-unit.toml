@@ -1,0 +1,3 @@
+# A deposit unit the reduced proof program has no build for.
+[bitcoin]
+deposit_unit = 300_000

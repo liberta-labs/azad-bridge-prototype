@@ -1,0 +1,17 @@
+{
+  "network": "testnet",
+  "zbtc": "0x130d2c8676b3a73b2a66f94105f47a0e197c9a9b8e1b2ef2e90a3f755c86a7f1",
+  "reserve": "0x0a34ab3046971a473b58d7699854907de193d553edf308473a1c9bf423497bae",
+  "gate": "0xe2fdb244f5dbc403ba522502bfd2ebd969d955e7",
+  "rollup": "0x1f435a7f2da358caf887a470faeee7d5d5f4efba",
+  "rollupVersion": "679261766",
+  "l1ChainId": 11155111,
+  "caps": {
+    "daGas": 4000,
+    "l2Gas": 1100000,
+    "feePerDaGas": "1",
+    "feePerL2Gas": "12500285000001",
+    "priorityFeePerDaGas": "1",
+    "priorityFeePerL2Gas": "1"
+  }
+}

@@ -1,0 +1,2 @@
+# The scripts run under bash, in WSL and in CI, which needs LF line endings on every checkout.
+*.sh text eol=lf

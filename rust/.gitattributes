@@ -1,0 +1,6 @@
+# This folder is built in WSL or on Linux, and an operator and a checker must build from the same
+# bytes. Text keeps LF line endings on every checkout, and the scripts run as they are.
+* text=auto eol=lf
+
+# Keys in gnark's binary form.
+*.bin binary

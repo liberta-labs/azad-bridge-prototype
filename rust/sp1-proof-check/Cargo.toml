@@ -1,0 +1,18 @@
+# Reads SP1's Groth16 key and proofs into the form Argo's code takes, and checks a published SP1
+# proof against a garbled circuit (SPEC.md section 12, "Stage 2 build order", step 2).
+[package]
+name = "sp1-proof-check"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ark-bn254 = "0.6.0"
+ark-ec = "0.6.0"
+ark-ff = "0.6.0"
+ark-groth16 = { version = "0.6.0", default-features = false }
+sha2 = "0.10.9"
+
+[dev-dependencies]
+argo = { path = "../vendor/argo", features = ["groth16"] }
+hex = "0.4.3"
+serde_json = "1.0"

@@ -1,0 +1,39 @@
+name: Copy the CUDA base image
+
+# Copies NVIDIA's CUDA runtime image, the base of the prover image (docker/prover/Dockerfile), from
+# Docker Hub into this repository's package of the prover image. One layer of the base is far
+# larger than all the project's own layers together, and it is the same in every build. With the
+# base in the registry already, a push of the prover image sends the project's own layers alone,
+# which a slow connection can do.
+#
+# The copy goes from registry to registry and keeps every layer byte for byte, so the registry
+# holds the layers under the digests a locally built prover image names. A pull followed by a push
+# compresses the layers again and can give them other digests.
+#
+# Run it by hand, once for each base image the prover's Dockerfile names.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # The linux/amd64 image of nvidia/cuda:12.8.1-runtime-ubuntu24.04, the tag the prover's
+  # Dockerfile builds on, named by its digest.
+  SOURCE: nvidia/cuda@sha256:828c4d878adcaa4265d80c95d8ec877149b49bb2419a4cf3bb6aa889bbb7ca2e
+  TARGET: ghcr.io/liberta-labs/azad-btc-prover:cuda-12.8.1-runtime-ubuntu24.04
+
+jobs:
+  copy:
+    name: Copy to ghcr.io
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+
+      - name: Copy the image
+        run: docker buildx imagetools create --tag "$TARGET" "$SOURCE"
+
+      - name: Show what the registry holds
+        run: docker buildx imagetools inspect "$TARGET"

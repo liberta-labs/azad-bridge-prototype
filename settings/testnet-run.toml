@@ -1,0 +1,190 @@
+# Stage 2's testnet run: every key a settings file can hold, with the value that run's deployment has
+# on Sepolia. Deploying with this file changes nothing:
+#
+#   make deploy-stage2-testnet-run SETTINGS=settings/testnet-run.toml     (from contracts/)
+#
+# To make a run of your own, copy the file inside settings/ and change what you need. A key that is
+# left out keeps the value of the deploy target. docs/settings.md has the same keys in a table.
+#
+# A line that starts with "# name = value" is a key too. Those figures follow from others, and are
+# worked out from them as long as the key stays out. Take the "#" away to set one yourself.
+#
+# Times are in seconds, and amounts of bitcoin in satoshis. An "Ethereum block" is 12 seconds on Sepolia
+# and Hoodi. The rules marked "public" hold on those two and not on a local chain.
+
+[committee]
+# The committee's seats in every epoch: every one of them signs. From 2 to 48.
+seats = 5
+# The standby places, which replace a seat that fails. Seats and standbys together: at most
+# mining.signer_picks, and at most 192.
+standbys = 5
+# How many standbys, after the seats, are asked for nonces at the start of an on-chain round. A number
+# above the standbys counts as all of them.
+ready_pool = 2
+
+[mining]
+# The shortest time mining for one epoch stays open, in seconds. An epoch takes at least this and the
+# reveal window. The draw's seed distance and check-in window should fit well inside it.
+min_epoch_time = 600
+# How long a ranking should take to fill, in seconds. The difficulty is adjusted toward it. At least 1,
+# and below min_epoch_time to be of use.
+fill_goal = 360
+# When a ranking fills late, mining closes at the next multiple of this many seconds. At least 1.
+late_fill_tick = 36
+# How long solutions can still be revealed after mining closes, in seconds. At least 1, and a few
+# Ethereum blocks to be of use.
+reveal_window = 120
+# How many past epochs the mining power is measured over. At least 1.
+power_window = 50
+# The largest change of the difficulty in one epoch, in basis points (1000 is 10%). From 1 to 9999.
+max_step_bps = 1000
+# The difficulty of the first epoch: the hashes a solution takes on average. At least 1.
+initial_difficulty = 40_000
+# In how many draws a ranking's places count as credit. At least 1. A run's first deposits come in the
+# epoch after this many.
+credit_window = 8
+# How many Ethereum blocks after an epoch's opening the seed block of the next draw is. At least 2.
+seed_distance = 2
+# How many picks each draw makes. At least seats + standbys, and at most 120. Public: at most two for
+# each seat, so there can be no more standbys than seats.
+signer_picks = 10
+# How long picks can be checked in for once a draw's seed is stored, in seconds. At least 1.
+check_in_window = 120
+# How many epochs the selection contract keeps. At least credit_window + 3. A committee's rewards are
+# claimed before the epoch this many after its own opens.
+ring_epochs = 11
+# The places of each epoch's ranking, each of them a credit. From 1 to 512.
+ranked_places = 8
+
+[ceremony]
+# How long the committee has to sign off-chain, in seconds. At least 1.
+#
+# Two rules tie the phases to the claim's first wait, where a Bitcoin block counts for 600 seconds, and
+# for 75 with the testnet4 targets:
+#   offchain_time + portal.check_window                              <= a quarter of the first wait
+#   the same + nonce_time + signature_time + finish_time             <= half of the first wait
+offchain_time = 120
+# The length of a nonce phase, in seconds. At least 1.
+nonce_time = 120
+# The length of a signature phase, in seconds. At least 1. Public: at least 120.
+signature_time = 120
+# The length of a finish window, in seconds. At least 1, and at most
+# mining.min_epoch_time + 2 x mining.reveal_window.
+finish_time = 600
+# The most deposit requests one epoch signs for. At least 1. With 3 operators a request at most 104.
+# Each operator of a request adds 3 signatures, and batch_cap x those can be at most 937.
+batch_cap = 100
+# The gas the transaction set is given to open a batch. At least 1. With too little, an epoch opens with
+# an empty batch.
+open_gas = 10_000_000
+# The share of each batch kept for private requests, in basis points. At most 10000.
+kept_share_bps = 5000
+# How many epochs the ceremony contract keeps its records. At least 3, and enough to last the mint
+# window at the shortest epochs. Worked out: portal.mint_window / (min_epoch_time + reveal_window) + 2.
+# record_epochs = 842
+
+[bitcoin]
+# The fixed size of a deposit. At least dust_limit. On a public testnet it can only be 5_000_000 or
+# 200_000, the units the reduced proof program has a build for.
+# Setting it also sets operators.circuit_bond, share and reservation_bond, unless the file has them.
+deposit_unit = 5_000_000
+# The value of the claim connector and of each proof coin. At least 330.
+coin_value = 330
+# What a challenge burns.
+challenge_burn = 15_000
+# The smallest change output a deposit may have.
+dust_limit = 546
+# The confirmations a deposit, or a spend of one, needs before it counts. At least 1.
+min_confirmations = 2
+# The confirmations a withdrawal's payment needs before it counts. At least 1.
+payment_confirmations = 2
+# The confirmations a challenge and a cancel or timeout need before a failed claim counts. At least 1.
+failure_confirmations = 6
+# The Bitcoin blocks a claim waits before the quick payout. At least 1, and see [ceremony] for the two
+# rules that need it longer.
+first_wait_blocks = 6
+# The Bitcoin blocks the proof connector waits before the slow payout. At least 1.
+second_wait_blocks = 6
+# The Bitcoin blocks an operator has for its proof once the first wait is over. At least 1.
+# first_wait_blocks + proof_deadline_blocks: at most 65535.
+proof_deadline_blocks = 12
+# The Bitcoin blocks a reservation of a withdrawal runs. At least 1. It has to hold the payment's
+# confirmations and the time to get it mined.
+reservation_blocks = 8
+# The Bitcoin blocks after a reservation's deadline in which its payment still counts. 0 is allowed.
+grace_blocks = 6
+
+# Stage 1 alone has the next three, here with stage 1's values on Sepolia. A stage 2 deployment does not
+# use them.
+# The value of each STUB operator's ticket. At least 330.
+# ticket = 330
+# The Bitcoin blocks a claim waits before its payout. At least 1.
+# waiting_blocks = 3
+# How long a withdrawal's reservation holds, in seconds. At least 1.
+# reservation_time = 3600
+
+[operators]
+# How many operators each request has. From 1 to 7.
+operators_per_request = 3
+# The places of each epoch's operator list, each of them an operator credit. From 1 to 512. The list and
+# mining.credit_window together have to keep enough credits live for a request to find its different
+# operators.
+operator_places = 5
+# The operators' difficulty in the first epoch. At least 1, and at most mining.initial_difficulty.
+# Worked out: initial_difficulty x ranked_places / operator_places, or half of initial_difficulty when
+# that is not below it.
+# operator_difficulty = 20_000
+# How long a circuit can be handed out after its commit's draw, in Ethereum blocks. At least 1.
+circuit_lifetime = 36_000
+# The most commits of one operator that have not cleared. At least 1.
+max_in_flight = 300
+# The copies an operator commits for each one kept. From 2 to 512.
+copies_per_kept = 3
+# The circuit bond, in the token's units (satoshis). At least 1. Follows deposit_unit: 3 units.
+# circuit_bond = 15_000_000
+# The epoch bond behind each deposit an operator serves. At least 1. Follows deposit_unit: 1/200 of it.
+# share = 25_000
+# The bond an operator posts to reserve a withdrawal. At least 1. Follows deposit_unit: 1/400 of it.
+# reservation_bond = 12_500
+# STUB: what the token's stand-in mint gives an operator for its first bonds. Worked out:
+# circuit_bond + ceremony.batch_cap x share + 4 x reservation_bond.
+# first_bonds = 17_550_000
+
+[circuit_check]
+# The Ethereum blocks from a commit to the block that draws it. At least 1. From 64 on, no operator can
+# know who proposes that block when it commits.
+draw_delay = 64
+# The Ethereum blocks from the draw to the deadline for the seeds and the report. From 1 to 8191. Every
+# operator publishes its kept copies on Celestia in this time.
+seed_window = 900
+# The Ethereum blocks after the last posting in which a fault can be proven. At least 1. A mismatch
+# proof needs hours: a GPU has to be rented and set up first.
+dispute_window = 1800
+# The length of a circuit's encrypted tables, in bytes. The circuit code fixes it: do not change it
+# unless the circuit changes.
+tables_bytes = 18_045_159
+
+[portal]
+# How long after its epoch's end a deposit can mint, in seconds. More than check_window. Together with
+# the longer of offchain_time and signature_time: less than blob_kept_time. The depositor's tool sends
+# no deposit within 3 days of the mint's deadline, so a run with deposits needs more than 3 days.
+mint_window = 604_800
+# How long after an epoch's end its deposits start to mint, in seconds. At least 1.
+check_window = 600
+# How long the chain's nodes keep a blob, in seconds. A fact of the chain that mint_window is checked
+# against. No contract takes it: do not change it.
+blob_kept_time = 1_572_864
+# How far the Bitcoin tip's time may be behind Ethereum's clock at a reservation, in seconds. At least 1.
+stale_tip_time = 3600
+# The time after a reservation before which it never runs out, in seconds. At least 1.
+min_reservation_time = 3600
+
+[rewards]
+# STUB: the test reward tokens (tAZAD) of a completed epoch, in the smallest units: 18 zeros make one
+# token. They are in quotes because a TOML number cannot be this large.
+# For each committee member.
+seat_reward = "51000000000000000000"
+# For each standby in the ready pool.
+pool_reward = "12000000000000000000"
+# For each other standby.
+standby_reward = "7000000000000000000"

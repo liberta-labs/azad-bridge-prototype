@@ -1,0 +1,139 @@
+# Local nodes for the prototype. Test networks only: never point these at mainnet.
+# The RPC users and passwords are local test values. The regtest ones are also the defaults
+# in src/config.ts, the signet ones the defaults in .env.example, and the testnet4 ones in its
+# comments.
+services:
+  bitcoind:
+    build: ./docker/bitcoind
+    image: azad-btc/bitcoind:32.1
+    command:
+      - -regtest
+      - -server
+      - -printtoconsole
+      - -txindex=1
+      - -fallbackfee=0.0002
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -rpcuser=azad
+      - -rpcpassword=azad-regtest-only
+    ports:
+      - "127.0.0.1:18443:18443"
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-regtest", "-rpcuser=azad", "-rpcpassword=azad-regtest-only", "getblockchaininfo"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # The project's own node on the public signet, for the testnet runs of build step 4. Its
+  # coins have no value. It only starts with the "signet" profile (npm run signet:up), and
+  # keeps its chain in a volume, so it syncs once. Pruned: the clients only read recent blocks
+  # and the set of unspent coins.
+  bitcoind-signet:
+    profiles: ["signet"]
+    build: ./docker/bitcoind
+    image: azad-btc/bitcoind:32.1
+    command:
+      - -signet
+      - -server
+      - -printtoconsole
+      - -prune=2000
+      - -dbcache=150
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -rpcuser=azad
+      - -rpcpassword=azad-signet-only
+    ports:
+      - "127.0.0.1:38332:38332"
+    volumes:
+      - signet-data:/home/bitcoin/.bitcoin
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-signet", "-rpcuser=azad", "-rpcpassword=azad-signet-only", "getblockchaininfo"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  # The project's own node on testnet4, for stage 2's runs of build order step 7f: testnet4's
+  # miners take a proof transaction with the child that pays for it, which signet's miner does
+  # not. Its coins have no value. It only starts with the "testnet4" profile (npm run
+  # testnet4:up), keeps its chain in a volume, and is pruned like the signet node. A first sync
+  # that holds a single peer crawls; "bitcoin-cli -testnet4 addnode <host>:48333 add" with a few
+  # testnet4 nodes speeds it up.
+  bitcoind-testnet4:
+    profiles: ["testnet4"]
+    build: ./docker/bitcoind
+    image: azad-btc/bitcoind:32.1
+    command:
+      - -testnet4
+      - -server
+      - -printtoconsole
+      - -prune=2000
+      - -dbcache=150
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -rpcuser=azad
+      - -rpcpassword=azad-testnet4-only
+    ports:
+      - "127.0.0.1:48332:48332"
+    volumes:
+      - testnet4-data:/home/bitcoin/.bitcoin
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-testnet4", "-rpcuser=azad", "-rpcpassword=azad-testnet4-only", "getblockchaininfo"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  # The project's own light node on Mocha, Celestia's public testnet, for the testnet run of
+  # build step 7. Its TIA has no value. It only starts with the "mocha" profile
+  # (npm run mocha:up), and docker/celestia/start.sh says how it starts. The store lives in a
+  # volume, so the node syncs and its keys are loaded once. Headers come from Celestia's
+  # peer-to-peer network. Transactions and balances go through a public consensus node, which
+  # AZAD_MOCHA_CORE and AZAD_MOCHA_RPC replace. The RPC skips auth tokens, so it is published
+  # on 127.0.0.1 only. The one-second DNS timeout is for Docker Desktop, whose DNS never answers
+  # the SRV and TXT lookups the node's gRPC client makes before it connects to the consensus
+  # node: each lookup waits out the whole timeout.
+  celestia-light:
+    profiles: ["mocha"]
+    image: ghcr.io/celestiaorg/celestia-node:v0.36.1-mocha
+    entrypoint: ["/bin/sh", "/opt/azad/start.sh"]
+    environment:
+      MOCHA_CORE: ${AZAD_MOCHA_CORE:-rpc-mocha.pops.one}
+      MOCHA_RPC: ${AZAD_MOCHA_RPC:-https://rpc-mocha.pops.one}
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    ports:
+      - "127.0.0.1:26658:26658"
+    volumes:
+      - celestia-data:/home/celestia
+      - ./docker/celestia/start.sh:/opt/azad/start.sh:ro
+
+  # Local EVM node for the selection contract. Test chain only: its accounts are Anvil's
+  # published development keys. Pinned to the Foundry version the contracts are built with.
+  # Anvil writes each past block's full state to a folder in the container, and a killed Anvil
+  # leaves its folder behind, so a long run or a few restarts fill the disk. The clients read
+  # state only at the latest block, so a short history is enough. It runs the rules of Ethereum's
+  # Fusaka upgrade, whose cap on one transaction's gas (EIP-7825) Anvil checks only when told to.
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.8.5
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--max-persisted-states", "128", "--enable-tx-gas-limit"]
+    ports:
+      - "127.0.0.1:8545:8545"
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+# Made by "npm run signet:up", "npm run testnet4:up" and "npm run mocha:up" and never removed by
+# Compose, so stopping the regtest nodes does not throw away a synced chain or the Mocha keys.
+volumes:
+  signet-data:
+    name: azad-btc-signet
+    external: true
+  testnet4-data:
+    name: azad-btc-testnet4
+    external: true
+  celestia-data:
+    name: azad-btc-celestia
+    external: true

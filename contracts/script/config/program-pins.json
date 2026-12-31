@@ -1,0 +1,72 @@
+{
+  "programs": {
+    "rebuild": {
+      "build": "rust/scripts/build-programs.sh <folder>",
+      "file": "rebuild.elf",
+      "key": "0x00edb213c168b7c671d34f56b43c1b7556aa52b83501ad2b5f6a8c3a05dfe1d3",
+      "fingerprint": "0x54e41420056e050b0354f5a8b8eb5ce2b8b3a1131190a06dc0485036d210cfb3",
+      "sources": [
+        "rust/circuit-check/program/Cargo.toml",
+        "rust/circuit-check/program/Cargo.lock",
+        "rust/circuit-check/program/src",
+        "rust/circuit/Cargo.toml",
+        "rust/circuit/src",
+        "rust/celestia/Cargo.toml",
+        "rust/celestia/src",
+        "rust/sp1-proof-check/Cargo.toml",
+        "rust/sp1-proof-check/src",
+        "rust/sp1-proof-check/fixtures/sp1-v6.10-groth16-vk.bin",
+        "rust/scripts/fetch-argo.sh",
+        "rust/argo/decoder-fix.patch",
+        "rust/scripts/build-programs.sh",
+        "rust/rust-toolchain.toml"
+      ]
+    },
+    "claim": {
+      "build": "rust/scripts/build-programs.sh <folder>",
+      "file": "claim.elf",
+      "key": "0x0074b602daaea662ba7f795ab4b22d7520da3fae2d2cc5238dc707b279f2d699",
+      "fingerprint": "0xb09cfe2093f2ea5d7ea5154cfaa3b73852b624e2b5bc864ff2c706334d8420b9",
+      "sources": [
+        "rust/circuit-check/claim/Cargo.toml",
+        "rust/circuit-check/claim/src",
+        "rust/circuit-check/Cargo.toml",
+        "rust/circuit-check/Cargo.lock",
+        "rust/scripts/build-programs.sh",
+        "rust/rust-toolchain.toml"
+      ]
+    },
+    "withdrawal": {
+      "build": "rust/scripts/build-programs.sh <folder>",
+      "file": "withdrawal.elf",
+      "key": "0x0055fceaaab0c66a9f977967b3fcf685d80d2f0175de9a2e01e5ae8479eb7c01",
+      "fingerprint": "0xf38d8cab4fbed16cb90ab3ea8f3f1f97998d75f1af96a9e5542dfbd8adcd52b9",
+      "sources": [
+        "rust/circuit-check/withdrawal/Cargo.toml",
+        "rust/circuit-check/withdrawal/src",
+        "rust/circuit-check/withdrawal-check/Cargo.toml",
+        "rust/circuit-check/withdrawal-check/src",
+        "rust/circuit-check/Cargo.toml",
+        "rust/circuit-check/Cargo.lock",
+        "rust/scripts/build-programs.sh",
+        "rust/rust-toolchain.toml"
+      ]
+    },
+    "withdrawalTestnet4": {
+      "build": "rust/scripts/build-programs.sh <folder> testnet4-run",
+      "file": "withdrawal.elf",
+      "key": "0x003cdeddb3597ebc1db610558a2d4122cc2d1a7f7e5b59ddda88d15fac5255d6",
+      "fingerprint": "0xf38d8cab4fbed16cb90ab3ea8f3f1f97998d75f1af96a9e5542dfbd8adcd52b9",
+      "sources": [
+        "rust/circuit-check/withdrawal/Cargo.toml",
+        "rust/circuit-check/withdrawal/src",
+        "rust/circuit-check/withdrawal-check/Cargo.toml",
+        "rust/circuit-check/withdrawal-check/src",
+        "rust/circuit-check/Cargo.toml",
+        "rust/circuit-check/Cargo.lock",
+        "rust/scripts/build-programs.sh",
+        "rust/rust-toolchain.toml"
+      ]
+    }
+  }
+}

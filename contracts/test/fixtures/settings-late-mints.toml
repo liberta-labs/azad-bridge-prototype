@@ -1,0 +1,3 @@
+# A first wait too short for the mints to open in its first quarter.
+[bitcoin]
+first_wait_blocks = 1

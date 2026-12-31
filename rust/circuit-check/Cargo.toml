@@ -1,0 +1,13 @@
+# The programs that run a circuit check's work inside the prover, and the scripts that run them
+# (SPEC.md section 12, "Stage 2 build order", steps 2 and 5). `claim` is the STUB claim program a
+# circuit is built for. `withdrawal` is the reduced proof program that takes its place (step 7b),
+# with its checks in `withdrawal-check`. `program`, which rebuilds a circuit, is a workspace of its
+# own with a lock file of its own.
+[workspace]
+members = ["costs", "claim", "withdrawal", "withdrawal-check", "script"]
+exclude = ["program"]
+resolver = "2"
+
+# SP1's own copy of the SHA-256 crate, which hands the hashing to the prover's built-in.
+[patch.crates-io]
+sha2 = { git = "https://github.com/sp1-patches/RustCrypto-hashes", package = "sha2", tag = "patch-sha2-0.10.9-sp1-6.10.0" }

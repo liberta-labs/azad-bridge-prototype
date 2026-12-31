@@ -1,0 +1,2 @@
+# These files run inside a Linux image, so a checkout on Windows keeps their line ends as LF.
+* text eol=lf

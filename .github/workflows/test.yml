@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  contracts:
+    name: Foundry project
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          # Pinned to the local dev toolchain, so the formatter rules match.
+          version: v1.8.5
+
+      - name: Show Forge version
+        run: forge --version
+
+      - name: Run Forge fmt
+        run: forge fmt --check
+
+      - name: Run Forge build
+        run: forge build
+
+      - name: Run Forge tests
+        run: forge test -vvv
+
+  clients:
+    name: TypeScript clients
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.5
+
+      # The unit tests deploy the contracts from the build's output and read their interfaces from
+      # it. They use the contracts of src/ and the stand-ins of test/utils/, so the test suites and
+      # the scripts are left out of this build.
+      - name: Build the contracts
+        working-directory: contracts
+        run: forge build --skip test --skip script
+
+      # The regtest end-to-end tests need a Bitcoin node and are run locally.
+      - name: Run unit tests
+        run: npm test

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# The prover image's entrypoint (docker/prover/Dockerfile). It runs one job of the `prove` program
+# of rust/circuit-check/script on the image's own copies of the pinned programs.
+set -euo pipefail
+
+programs=/opt/azad/programs
+# "cuda" proves on the machine's NVIDIA GPU. "mock" executes the program and writes a file of the
+# same form with an empty proof, on any machine.
+prover="${AZAD_PROVER:-cuda}"
+
+usage() {
+  cat <<'EOF'
+azad-prove <job>
+
+  claim <proofs file> <circuit ID>...             the claim program, once for each circuit ID
+  withdrawal <proofs file> <input file>...        the reduced proof program, once for each input
+  rebuild <proof file> <claim program key> <circuit ID> <seed> <operator key> <operator>
+                                                  one circuit's rebuild
+  programs                                        the SHA-256 of each program the image carries
+
+A run lists the jobs it waits for, with their arguments and where each file goes:
+"npm run testnet:stage2 -- jobs". IDs, keys, seeds and addresses are hex with no prefix.
+
+AZAD_PROVER=mock makes no proof: it executes the program and writes the file with an empty proof,
+which needs no GPU. On a rented pod, start a job under pod-guard, which turns the pod off when the
+job has ended: pod-guard <cap seconds> <grace seconds> <log file> azad-prove <job>
+
+SP1 runs a program through shared memory. A rebuild needs far more than the 64 MB Docker gives a
+container, and stops with a bus error without it: start the container with --shm-size=16g, as
+docker/run/compose.yaml does.
+EOF
+}
+
+case "${1:-help}" in
+  help | -h | --help)
+    usage
+    ;;
+  programs)
+    (cd "$programs" && sha256sum *.elf)
+    ;;
+  claim | withdrawal | rebuild)
+    exec prove "$prover" "$programs" "$@"
+    ;;
+  *)
+    exec "$@"
+    ;;
+esac

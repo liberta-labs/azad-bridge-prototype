@@ -1,0 +1,3 @@
+# The start script runs under sh in the node's Linux container, which needs LF line endings on
+# every checkout.
+*.sh text eol=lf

@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# The run image's entrypoint (docker/run/Dockerfile). It starts the image's two local nodes, a
+# regtest Bitcoin node and a local EVM node, with the settings compose.yaml gives them, and runs
+# one of the prototype's checks against them. Test chains only: the Bitcoin node's password and
+# the EVM node's accounts are public test values.
+set -euo pipefail
+
+cd /azad
+logs="${AZAD_NODE_LOGS:-/tmp/azad-nodes}"
+# The nodes listen inside the container alone. AZAD_BIND=0.0.0.0 opens them to ports the
+# container publishes, for a client run from outside it.
+bind="${AZAD_BIND:-127.0.0.1}"
+bitcoin=(bitcoin-cli -regtest -rpcuser=azad -rpcpassword=azad-regtest-only)
+
+usage() {
+  cat <<'EOF'
+azad <command>
+
+  quick               the unit tests, then build step 1 end to end on regtest (the default)
+  unit                the unit tests alone, which need no node
+  e2e [test files]    the end-to-end tests on the local chains: all of them, which takes hours,
+                      or the files named, such as test/regtest/step3.test.ts
+  demo [name] [...]   a run with a log of each step: no name for step 1, or mined, ceremony,
+                      clients or withdrawals; what follows goes to the run
+  rehearse [...]      stage 2's testnet run on local chains, with the figures of a settings file:
+                      one deposit to its payout, or "--rounds private", "proof" or "all"; and
+                      "--settings settings/short-signet.toml" tries a public run's file here first
+                      (src/bin/rehearse.ts, docs/settings.md)
+  contracts [...]     the contracts' own tests (forge test), which need no node
+  aztec [...]         the Aztec side: the contracts' Noir tests, then zBTC's tests on Aztec's
+                      local network, which it starts and stops; what follows goes to the tests
+  rent-gpu [...]      rent a GPU on Runpod for one job of the prover, with your own key in
+                      RUNPOD_API_KEY, and bring the proof back; it says the price and asks first.
+                      "rent-gpu --dry-run <job>" rents nothing (src/bin/rent-gpu.ts)
+  nodes               the two nodes alone, until the container stops, for "docker exec"
+  shell               a shell with the two nodes running
+  idle                nothing, until the container stops: the place a run on public test
+                      networks is made from, with "docker compose exec" (docker/run/compose.yaml)
+  <anything else>     run as a command, with the two nodes running
+
+The nodes' logs are in /tmp/azad-nodes. docs/running-locally.md says what each run shows.
+EOF
+}
+
+wait_for() { # <what> <its log> <a command that works once it is up>
+  local what="$1" log="$2"
+  shift 2
+  for _ in $(seq 240); do
+    if "$@" >/dev/null 2>&1; then return 0; fi
+    sleep 0.5
+  done
+  echo "$what did not start. The end of its log:" >&2
+  tail -n 30 "$log" >&2 || true
+  return 1
+}
+
+start_nodes() {
+  local allow=127.0.0.1
+  if [ "$bind" != 127.0.0.1 ]; then allow=0.0.0.0/0; fi
+  mkdir -p "$logs"
+  bitcoind -regtest -server -printtoconsole -txindex=1 -fallbackfee=0.0002 \
+    -rpcbind="$bind" -rpcallowip="$allow" -rpcuser=azad -rpcpassword=azad-regtest-only \
+    >"$logs/bitcoind.log" 2>&1 &
+  # Anvil keeps each past block's whole state unless told how many to keep, and checks the cap
+  # on one transaction's gas only when told to.
+  anvil --host "$bind" --max-persisted-states 128 --enable-tx-gas-limit >"$logs/anvil.log" 2>&1 &
+  wait_for "The Bitcoin node" "$logs/bitcoind.log" "${bitcoin[@]}" getblockchaininfo
+  wait_for "The EVM node" "$logs/anvil.log" cast block-number --rpc-url http://127.0.0.1:8545
+}
+
+# A volume on /azad holds the files of the image it was first used with. A newer image then runs
+# the older files, settings and state included, until the volume is made again.
+if [ -f .image-revision ] && ! cmp -s /opt/azad/revision .image-revision; then
+  echo "Note: /azad holds the files of image $(cat .image-revision), and this image is $(cat /opt/azad/revision)." >&2
+  echo "The older files run. To run the newer ones, copy out .env, .state, contracts/deployments and aztec/target, which hold a run's" >&2
+  echo "settings, keys, records and claim secrets, and start with a volume of another name. Delete no volume that holds a run." >&2
+fi
+
+# The nodes end with the command they were started for.
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+
+command="${1:-quick}"
+if [ "$#" -gt 0 ]; then shift; fi
+
+case "$command" in
+  help | -h | --help)
+    usage
+    ;;
+  unit)
+    npm test
+    ;;
+  contracts)
+    (cd contracts && forge test "$@")
+    ;;
+  rent-gpu)
+    npm run --silent gpu:rent -- "$@"
+    ;;
+  aztec)
+    # Aztec's local network runs an Anvil of its own, on another port than the image's.
+    bash aztec/scripts/noir-test.sh
+    bash aztec/scripts/local-network.sh start
+    status=0
+    bash aztec/scripts/test.sh "$@" || status=$?
+    bash aztec/scripts/local-network.sh stop
+    exit "$status"
+    ;;
+  quick)
+    npm test
+    start_nodes
+    npx vitest run --no-file-parallelism test/regtest/step1.test.ts
+    ;;
+  e2e)
+    start_nodes
+    if [ "$#" -eq 0 ]; then npm run test:regtest; else npx vitest run --no-file-parallelism "$@"; fi
+    ;;
+  demo)
+    start_nodes
+    script=demo
+    case "${1:-}" in
+      mined | ceremony | clients | withdrawals)
+        script="demo:$1"
+        shift
+        ;;
+    esac
+    npm run "$script" -- "$@"
+    ;;
+  rehearse)
+    start_nodes
+    npm run --silent rehearse -- "$@"
+    ;;
+  nodes)
+    start_nodes
+    echo "The Bitcoin node and the EVM node are up."
+    wait
+    ;;
+  shell)
+    start_nodes
+    bash
+    ;;
+  idle)
+    sleep infinity &
+    wait
+    ;;
+  *)
+    start_nodes
+    "$command" "$@"
+    ;;
+esac

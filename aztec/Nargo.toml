@@ -1,0 +1,7 @@
+[workspace]
+members = [
+  "contracts/zbtc",
+  "contracts/fee_reserve",
+  "contracts/fee_credit",
+  "test-contracts/setup_then_revert",
+]

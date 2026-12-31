@@ -1,0 +1,22 @@
+# The program that rebuilds a circuit inside the prover (SPEC.md section 8, settled). Its proof is
+# what a challenger shows the contract when an opened copy does not match its seed.
+#
+# It is a workspace of its own, so that it has a lock file of its own: Cargo.lock keeps every
+# package Argo builds with at a version Argo's own lock file names, as `circuit`'s does, and
+# `circuit/tests/lock.rs` checks both. An operator's build and this program then garble a seed with
+# the same code. A new lock starts as a copy of `circuit`'s, and it is never run through
+# `cargo update`.
+[package]
+name = "circuit-check-program"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sp1-zkvm = "6.10.0"
+circuit = { path = "../../circuit" }
+
+[workspace]
+
+# SP1's own copy of the SHA-256 crate, which hands the hashing to the prover's built-in.
+[patch.crates-io]
+sha2 = { git = "https://github.com/sp1-patches/RustCrypto-hashes", package = "sha2", tag = "patch-sha2-0.10.9-sp1-6.10.0" }

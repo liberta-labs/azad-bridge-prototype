@@ -1,0 +1,19 @@
+# STUB: a stand-in for a Celestia network on one machine (SPEC.md section 12, "Stage 2 build
+# order", step 6a). It lays out blocks of blobs the way Celestia's square builder does, extends
+# them with Celestia's erasure code, and gives their data roots and the paths a challenge of a
+# place takes, so that every place, commitment and path in a run on regtest is a real one. The
+# TypeScript stand-in process (`src/celestiaStandIn.ts`) runs it.
+[package]
+name = "celestia-stand-in"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+celestia = { path = "../celestia" }
+hex = "0.4.3"
+leopard-codec = "0.3.0"
+serde_json = "1.0.154"
+
+[dev-dependencies]
+sha2 = "0.10.9"

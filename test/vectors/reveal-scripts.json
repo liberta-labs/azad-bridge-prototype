@@ -1,0 +1,13 @@
+{
+  "description": "The reveal scripts of a proof's three coins, which the Rust program in rust/circuit and src/challengeSet.ts must both build. Bit b's label hash for value v is the SHA-256 of labelHashTag, b as two bytes most significant first, and v as one byte. keyHash is the SHA-256 of 'azad-btc/test/key-hash' and operatorKey of 'azad-btc/test/operator-key'.",
+  "labelHashTag": "azad-btc/test/label-hash",
+  "bits": 2032,
+  "keyHash": "85f6408004e1fc9e4fd8212708e42d84113bcb14c8c928528e0218021fb41459",
+  "operatorKey": "5f494d4378b00ea3fcc0aadb5faa07d8e12d8f330a85fd7608431d240001be94",
+  "scriptBytes": [49563, 49455, 49455],
+  "leafHashes": [
+    "f5eed6ffd3e356b6d5abb734a5b19c214920b74249021e1bf7b1b4bc781c0e69",
+    "a0f7df3d0f82acb901dd032c53a3be8ef639eeac4c188dfcb5ee8b39be572cde",
+    "438d8626c9fa93f37d6a165084c0ee68e5aaa45e34d8a0b7a6121a451fd2e551"
+  ]
+}

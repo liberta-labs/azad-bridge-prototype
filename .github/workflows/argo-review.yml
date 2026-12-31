@@ -1,0 +1,76 @@
+name: Argo checks
+
+# The project's checks against the pinned Argo source: the computations of the audit of failed
+# evaluations (rust/argo/failed-evaluation-audit.md) and the tests of the review of Argo's pull
+# request (rust/argo/argo-pr1-review.md). Their result depends only on that source, the Rust
+# toolchain and the test files (rust/argo/review/), so they run when one of those changes, and by
+# hand. The write-ups and READMEs under rust/argo/ change none of it.
+on:
+  push:
+    paths:
+      - .github/workflows/argo-review.yml
+      - rust/argo/**
+      - "!rust/argo/**/*.md"
+      - rust/rust-toolchain.toml
+      - rust/scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a branch takes the place of a run still going on it.
+concurrency:
+  group: argo-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Computations, findings and instance hashes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" --profile minimal --no-self-update
+
+      - name: Run the audit's computations, T5 and T2
+        run: rust/scripts/test-argo-review.sh quick
+
+  # An operator and a checker on different machines must garble the same bytes from one seed
+  # (SPEC.md section 12), so the instance hashes are also compared on a second architecture.
+  hashes-arm64:
+    name: Instance hashes on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" --profile minimal --no-self-update
+
+      - name: Run T2
+        run: rust/scripts/test-argo-review.sh hashes
+
+  # T1 evaluates every case in full, and a hosted machine has two processors, so the cases are
+  # shared out to keep each job short. Each job takes the cases whose position leaves its own
+  # remainder on division by the count in REVIEW_T1_SHARD. The list below must hold every
+  # remainder, so that together the jobs evaluate every case.
+  edge-cases:
+    name: Edge-case proofs, part ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" --profile minimal --no-self-update
+
+      - name: Run T1
+        env:
+          REVIEW_T1_SHARD: ${{ matrix.shard }}/4
+        run: rust/scripts/test-argo-review.sh edge-cases

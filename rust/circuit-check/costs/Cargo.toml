@@ -1,0 +1,11 @@
+[package]
+name = "circuit-check-costs"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+sp1-zkvm = "6.0.1"
+sp1-lib = "6.0.1"
+sha2 = "0.10.9"
+celestia = { path = "../../celestia" }
