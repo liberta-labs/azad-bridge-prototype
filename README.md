@@ -97,8 +97,8 @@ For work on the code. It needs:
 - Aztec's toolchain, for the Aztec side only ([aztec/README.md](aztec/README.md))
 
 ```bash
-git clone --recurse-submodules https://github.com/liberta-labs/azad-bridge-prototype.git
-cd azad-bridge-prototype
+git clone --recurse-submodules https://github.com/liberta-labs/azad-bitcoin-bridge-prototype.git
+cd azad-bitcoin-bridge-prototype
 npm install
 npm run regtest:up                # the regtest Bitcoin node and the local Ethereum node
 (cd contracts && make build)      # ten to fifteen minutes the first time

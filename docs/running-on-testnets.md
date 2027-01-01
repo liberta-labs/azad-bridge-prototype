@@ -43,8 +43,8 @@ Most of the bitcoin comes back to the run's own wallets. If Sepolia's fees rise,
 **1. Start the workbench and a Bitcoin node**, on the host, from a clone. For testnet4, write `testnet4` in place of `signet`:
 
 ```bash
-git clone https://github.com/liberta-labs/azad-bridge-prototype.git
-cd azad-bridge-prototype
+git clone https://github.com/liberta-labs/azad-bitcoin-bridge-prototype.git
+cd azad-bitcoin-bridge-prototype
 docker compose -f docker/run/compose.yaml --profile signet up -d
 docker compose -f docker/run/compose.yaml exec azad bash
 ```
